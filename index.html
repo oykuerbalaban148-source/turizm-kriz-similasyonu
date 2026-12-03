@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aura Otel Zinciri - Kriz Yönetimi Simülasyonu</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background-color: #0b1120;
+    color: #f8fafc;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    padding: 16px;
+    font-size: 18px;
+  }
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+  }
+  .top-bar {
+    background: #1e293b;
+    border: 2px solid #334155;
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    position: sticky;
+    top: 10px;
+    z-index: 100;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+  .top-bar.hidden {
+    transform: translateY(-130%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .brand {
+    font-weight: 800;
+    font-size: 19px;
+    color: #38bdf8;
+    letter-spacing: 0.4px;
+  }
+  .stats {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .stat-badge {
+    background: #0f172a;
+    border: 1px solid #475569;
+    padding: 6px 14px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 17px;
+    color: #fbbf24;
+  }
+  .sound-btn {
+    background: #0f172a;
+    border: 1px solid #38bdf8;
+    color: #38bdf8;
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .info-toggle-btn {
+    width: 100%;
+    background: #1e3a8a;
+    color: #ffffff;
+    border: 2px solid #3b82f6;
+    padding: 13px 18px;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    transition: background 0.2s;
+  }
+  .info-toggle-btn:hover { background: #2563eb; }
+  .info-panel {
+    display: none;
+    background: #172033;
+    border: 1px solid #3b82f6;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 18px;
+    font-size: 16px;
+  }
+  .info-panel.open { display: block; }
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .info-item {
+    background: #0f172a;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border-left: 4px solid #38bdf8;
+  }
+  .info-item strong {
+    display: block;
+    color: #93c5fd;
+    font-size: 14px;
+    margin-bottom: 2px;
+  }
+  .card {
+    background: #131c31;
+    border: 1px solid #2d3b55;
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+  }
+  .scene-banner {
+    width: 100%;
+    height: 220px;
+    background: #0f172a;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 2px solid #334155;
+  }
+  .scene-banner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .scene-caption {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(transparent, rgba(9, 13, 22, 0.94));
+    padding: 24px 18px 10px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #e2e8f0;
+    letter-spacing: 0.4px;
+  }
+  .card-body { padding: 22px; }
+  .step-tag {
+    display: inline-block;
+    background: #1e3a8a;
+    color: #93c5fd;
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  h1 {
+    font-size: 25px;
+    font-weight: 800;
+    color: #ffffff;
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+  p.lead {
+    font-size: 18px;
+    color: #cbd5e1;
+    margin-bottom: 18px;
+  }
+  .crisis-box {
+    background: rgba(127, 29, 29, 0.25);
+    border-left: 5px solid #ef4444;
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 20px;
+    font-size: 18px;
+    color: #f8fafc;
+  }
+  .crisis-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .crisis-box strong.caller {
+    color: #fca5a5;
+    font-size: 15px;
+    letter-spacing: 0.4px;
+  }
+  .voice-controls {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .tts-btn {
+    background: #ef4444;
+    color: #ffffff;
+    border: none;
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tts-btn:hover { background: #dc2626; }
+  .voice-select {
+    background: #0f172a;
+    color: #e2e8f0;
+    border: 1px solid #475569;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 13px;
+    max-width: 160px;
+  }
+  .chain-box {
+    background: rgba(180, 83, 9, 0.25);
+    border-left: 5px solid #f59e0b;
+  }
+  .chain-box strong.caller { color: #fcd34d; }
+  .chain-box .tts-btn { background: #d97706; }
+  .chain-box .tts-btn:hover { background: #b45309; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .choice-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: #1e293b;
+    color: #f8fafc;
+    border: 2px solid #334155;
+    border-radius: 12px;
+    padding: 16px 18px;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.45;
+    cursor: pointer;
+    margin-bottom: 12px;
+    transition: all 0.16s ease;
+  }
+  .choice-btn:hover, .choice-btn:focus {
+    background: #1d4ed8;
+    border-color: #60a5fa;
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+    outline: none;
+  }
+  .choice-btn .opt-letter {
+    display: inline-block;
+    background: #0f172a;
+    color: #38bdf8;
+    font-weight: 800;
+    padding: 2px 10px;
+    border-radius: 6px;
+    margin-right: 10px;
+    font-size: 15px;
+  }
+  .choice-btn:hover .opt-letter {
+    background: #ffffff;
+    color: #1d4ed8;
+  }
+  .retry-btn {
+    background: #7f1d1d;
+    border-color: #ef4444;
+    color: #ffffff;
+    text-align: center;
+    font-weight: 800;
+  }
+  .retry-btn:hover {
+    background: #b91c1c;
+    border-color: #fca5a5;
+  }
+  .hotel-card-btn {
+    background: #1e293b;
+    border: 2px solid #334155;
+    border-radius: 14px;
+    padding: 18px;
+    text-align: left;
+    color: #f8fafc;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .hotel-card-btn:hover {
+    background: #1d4ed8;
+    border-color: #60a5fa;
+    transform: translateY(-2px);
+  }
+  .hotel-card-btn h3 { font-size: 20px; margin-bottom: 4px; color: #ffffff; }
+  .hotel-card-btn .meta { font-size: 15px; color: #93c5fd; margin-bottom: 6px; font-weight: 600; }
+  .hotel-card-btn .budget-tag {
+    display: inline-block;
+    background: #0f172a;
+    color: #fbbf24;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .result-box {
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    font-size: 18px;
+  }
+  .res-good { background: rgba(6, 95, 70, 0.35); border: 2px solid #10b981; }
+  .res-mid { background: rgba(146, 64, 14, 0.35); border: 2px solid #f59e0b; }
+  .res-bad { background: rgba(153, 27, 27, 0.35); border: 2px solid #ef4444; }
+
+  /* Telsiz Geçiş Overlay */
+  .radio-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(9, 13, 22, 0.94);
+    z-index: 999;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+  }
+  .radio-overlay.active { display: flex; }
+  .radar-pulse {
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    background: rgba(239, 68, 68, 0.25);
+    border: 3px solid #ef4444;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    animation: pulseRing 0.9s infinite;
+  }
+  .radar-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #ef4444;
+  }
+  @keyframes pulseRing {
+    0% { transform: scale(0.92); box-shadow: 0 0 0 0 rgba(239,68,68,0.6); }
+    70% { transform: scale(1.05); box-shadow: 0 0 0 22px rgba(239,68,68,0); }
+    100% { transform: scale(0.92); box-shadow: 0 0 0 0 rgba(239,68,68,0); }
+  }
+  .footer {
+    text-align: center;
+    font-size: 14px;
+    color: #64748b;
+    margin-top: 24px;
+    padding-bottom: 20px;
+  }
+
+  /* ===== SÖZLÜK ÇEKMECESİ ===== */
+  .dict-handle {
+    position: fixed;
+    right: 0;
+    top: 42%;
+    transform: translateY(-50%);
+    z-index: 1000;
+    background: linear-gradient(180deg, #2563eb, #1e3a8a);
+    color: #fff;
+    border: 2px solid #60a5fa;
+    border-right: none;
+    border-radius: 14px 0 0 14px;
+    padding: 12px 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    box-shadow: -4px 6px 20px rgba(0,0,0,0.5);
+    font-family: inherit;
+    transition: padding 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+  }
+  .dict-handle:hover, .dict-handle:focus-visible { padding-right: 14px; background: linear-gradient(180deg, #3b82f6, #1d4ed8); outline: none; }
+  .dict-handle .dh-arrow { font-size: 14px; line-height: 1; color: #fde68a; }
+  .dict-handle .dh-text {
+    writing-mode: vertical-rl;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 2px;
+  }
+  .dict-handle.hidden { opacity: 0; pointer-events: none; }
+  .dict-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(2, 6, 23, 0.55);
+    z-index: 1001;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .dict-backdrop.open { opacity: 1; pointer-events: auto; }
+  .dict-drawer {
+    position: fixed; top: 0; right: 0; bottom: 0;
+    width: min(420px, 94vw);
+    background: #0f172a;
+    border-left: 2px solid #3b82f6;
+    z-index: 1002;
+    display: flex; flex-direction: column;
+    transform: translateX(105%);
+    visibility: hidden;
+    transition: transform 0.3s ease, visibility 0s linear 0.3s;
+    box-shadow: -10px 0 40px rgba(0,0,0,0.55);
+    font-size: 16px;
+  }
+  .dict-drawer.open { transform: translateX(0); visibility: visible; transition: transform 0.3s ease; }
+  .dict-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 16px; background: #1e293b; border-bottom: 1px solid #334155;
+  }
+  .dict-head .dict-title { font-weight: 800; color: #38bdf8; font-size: 18px; letter-spacing: 0.5px; }
+  .dict-close {
+    background: #0f172a; color: #e2e8f0; border: 1px solid #475569;
+    width: 36px; height: 36px; border-radius: 10px; font-size: 18px; cursor: pointer;
+  }
+  .dict-close:hover { background: #ef4444; border-color: #ef4444; color: #fff; }
+  .dict-tabs { display: flex; background: #131c31; border-bottom: 1px solid #334155; }
+  .dict-tab {
+    flex: 1; background: transparent; color: #94a3b8; border: none;
+    padding: 12px 8px; font-size: 15px; font-weight: 700; cursor: pointer;
+    border-bottom: 3px solid transparent; font-family: inherit;
+  }
+  .dict-tab.active { color: #fff; border-bottom-color: #38bdf8; background: #1e293b; }
+  .dict-tab .dict-count {
+    display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px;
+    background: #fbbf24; color: #0f172a; border-radius: 10px; font-size: 12px; font-weight: 800;
+  }
+  .dict-pane { display: none; flex: 1; overflow-y: auto; padding: 14px 16px 24px; }
+  .dict-pane.active { display: block; }
+  .dict-search-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .dict-input, .dict-textarea {
+    width: 100%; background: #1e293b; color: #f8fafc;
+    border: 2px solid #334155; border-radius: 10px;
+    padding: 10px 12px; font-size: 16px; font-family: inherit;
+  }
+  .dict-input:focus, .dict-textarea:focus { outline: none; border-color: #38bdf8; }
+  .dict-textarea { resize: vertical; min-height: 70px; margin-top: 8px; }
+  .dict-go {
+    background: #2563eb; color: #fff; border: none; border-radius: 10px;
+    padding: 0 16px; font-weight: 700; cursor: pointer; font-size: 15px; font-family: inherit;
+  }
+  .dict-go:hover { background: #1d4ed8; }
+  .dict-hint { color: #94a3b8; font-size: 14px; margin-bottom: 12px; }
+  .dict-section-label {
+    color: #93c5fd; font-size: 13px; font-weight: 800; letter-spacing: 0.6px;
+    text-transform: uppercase; margin: 14px 0 8px;
+  }
+  .dict-entry {
+    background: #172033; border: 1px solid #2d3b55; border-left: 4px solid #38bdf8;
+    border-radius: 10px; padding: 12px 14px; margin-bottom: 10px;
+  }
+  .dict-entry.ext { border-left-color: #a78bfa; }
+  .dict-entry.saved { border-left-color: #fbbf24; }
+  .dict-entry-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .dict-term { font-weight: 800; color: #fff; font-size: 17px; }
+  .dict-en { color: #7dd3fc; font-weight: 600; font-size: 14px; }
+  .dict-src {
+    display: inline-block; background: #0f172a; color: #c4b5fd; border: 1px solid #4c1d95;
+    font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 6px; margin-top: 4px;
+  }
+  .dict-src.local { color: #7dd3fc; border-color: #1e40af; }
+  .dict-def { color: #cbd5e1; font-size: 15px; margin-top: 6px; line-height: 1.5; }
+  .dict-def ol { margin: 4px 0 0 20px; }
+  .dict-def li { margin-bottom: 3px; }
+  .dict-pos { color: #fbbf24; font-weight: 700; font-size: 13px; margin-top: 8px; }
+  .dict-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .dict-save, .dict-del, .dict-more {
+    border: none; border-radius: 8px; padding: 5px 12px; font-size: 13px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+  }
+  .dict-save { background: #16a34a; color: #fff; }
+  .dict-save:hover { background: #15803d; }
+  .dict-save.done { background: #334155; color: #86efac; cursor: default; }
+  .dict-del { background: #7f1d1d; color: #fecaca; }
+  .dict-del:hover { background: #b91c1c; color: #fff; }
+  .dict-more { background: #1e293b; color: #93c5fd; border: 1px solid #3b82f6; width: 100%; padding: 9px; margin-top: 4px; }
+  .dict-more:hover { background: #1d4ed8; color: #fff; }
+  .dict-status { color: #94a3b8; font-size: 14px; padding: 10px 2px; }
+  .dict-spinner {
+    display: inline-block; width: 14px; height: 14px; border: 2px solid #475569;
+    border-top-color: #38bdf8; border-radius: 50%; vertical-align: -2px; margin-right: 8px;
+    animation: dictspin 0.8s linear infinite;
+  }
+  @keyframes dictspin { to { transform: rotate(360deg); } }
+  .dict-add-box {
+    background: #131c31; border: 1px dashed #475569; border-radius: 10px;
+    padding: 12px; margin-bottom: 14px;
+  }
+  .dict-add-box .dict-go { width: 100%; padding: 10px; margin-top: 8px; background: #16a34a; }
+  .dict-add-box .dict-go:hover { background: #15803d; }
+  .dict-date { color: #64748b; font-size: 12px; margin-top: 6px; }
+  .dict-toast {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: #16a34a; color: #fff; padding: 10px 18px; border-radius: 10px;
+    font-size: 15px; font-weight: 700; z-index: 1100; opacity: 0; pointer-events: none;
+    transition: all 0.25s ease;
+  }
+  .dict-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="radio-overlay" id="radio-overlay">
+  <div class="radar-pulse"><div class="radar-dot"></div></div>
+  <div style="color:#fca5a5; font-weight:800; font-size:21px; letter-spacing:1px; margin-bottom:6px;">ACİL TELSİZ ÇAĞRISI GELİYOR...</div>
+  <div id="radio-dept-label" style="color:#cbd5e1; font-size:17px;">Operasyon Hattı Bağlanıyor</div>
+</div>
+
+<div class="container">
+  <div class="top-bar" id="top-bar">
+    <div class="brand">AURA HOTELS | Kriz Simülasyonu</div>
+    <div class="stats">
+      <div class="stat-badge" id="stat-sat">Memnuniyet: %100</div>
+      <div class="stat-badge" id="stat-bud">Bütçe: Seçilmedi</div>
+      <button class="sound-btn" id="sound-toggle" onclick="toggleSound()">Ses: Açık</button>
+    </div>
+  </div>
+
+  <div id="hotel-info-wrapper" style="display:none;">
+    <button class="info-toggle-btn" onclick="toggleInfo()">
+      <span id="info-btn-label">Otel Bilgi Sekmesi (Konum, Kapasite & Konsept)</span>
+      <span id="info-arrow">▼ Göster</span>
+    </button>
+    <div class="info-panel" id="info-panel"></div>
+  </div>
+
+  <div id="app"></div>
+
+  <div class="footer">
+    Aura Otel Zinciri — Kriz Yönetimi & Operasyon Simülasyonu | Hazırlayan: Öykü & Proje Ekibi | DEÜ Turizm İşletmeciliği
+  </div>
+</div>
+
+<script>
+const HOTELS = {
+  belek: {
+    name: "Aura Belek Royale",
+    location: "Belek / Antalya",
+    concept: "5 Yıldız Ultra Her Şey Dahil — Büyük Ölçekli Aile, Golf & Kongre Resortu",
+    budget: 2400000,
+    rooms: "540 Oda / 1.250 Yatak Kapasitesi",
+    staff: "420 Kadrolu Personel",
+    guests: "Uluslararası Kongre Delegeleri, Aile Grupları, Golfçüler",
+    status: "Yüksek Sezon (%98 Doluluk) — Ana Balo Salonunda 450 Kişilik Kongre Galası Aktif",
+    img: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1000&q=80"
+  },
+  marina: {
+    name: "Aura Marina Grand",
+    location: "Yalıkavak / Bodrum",
+    concept: "5 Yıldız Lüks Marina & VIP Yat Resortu — Oda Kahvaltı / A'la Carte",
+    budget: 3500000,
+    rooms: "210 Süit & Özel Havuzlu Villa / 480 Yatak",
+    staff: "310 Özel Eğitimli Misafir İlişkileri & VIP Ekibi",
+    guests: "Yüksek Gelir Grubu, Süper Yat Sahipleri, Uluslararası İş İnsanları",
+    status: "Tam Kapasite (%100 Doluluk) — Marina İskelesinde Özel Marka Lansmanı Var",
+    img: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=80"
+  },
+  solara: {
+    name: "Aura Solara Resort & Spa",
+    location: "Ölüdeniz / Fethiye",
+    concept: "5 Yıldız Doğa, Spa & Wellness Resortu — Tam Pansiyon Plus",
+    budget: 1650000,
+    rooms: "320 Oda & Bungalo / 710 Yatak Kapasitesi",
+    staff: "240 Personel",
+    guests: "Avrupalı Doğa Turistleri, Balayı Çiftleri, Wellness Grupları",
+    status: "Yüksek Sezon (%94 Doluluk) — Spa Merkezi Tam Kapasite",
+    img: "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1000&q=80"
+  },
+  alacati: {
+    name: "Aura Alaçatı Breeze",
+    location: "Alaçatı / Çeşme (İzmir)",
+    concept: "Lüks Butik Tasarım & Gastronomi Oteli — Oda Kahvaltı",
+    budget: 1100000,
+    rooms: "85 Taş Konak & Tasarım Oda / 180 Yatak",
+    staff: "95 Personel",
+    guests: "Gastronomi Meraklıları, Sörf Tutkunları, Hafta Sonu VIP Misafirleri",
+    status: "Hafta Sonu Zirvesi (%100 Doluluk) — Avlu Restoranda Tadım Menüsü Gecesi",
+    img: "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1000&q=80"
+  }
+};
+
+const SCENARIOS = {
+  fo: {
+    title: "Operasyon & Ön Büro Departmanı",
+    subtitle: "Kapasite, Doluluk, Check-in/Check-out & Overbooking",
+    img1: "https://images.unsplash.com/photo-1564501049412-61c2a3083791?auto=format&fit=crop&w=1000&q=80",
+    caption1: "SAHNE: Otel Ana Lobisi ve Resepsiyon Bankosu",
+    caller1: "TELSİZ — SELİN HANIM (ÖN BÜRO MÜDÜRÜ)",
+    gender1: "female",
+    text1: "Otelin doluluk oranı %100'e ulaşmışken ön büro otomasyon sisteminde (PMS) beklenmedik bir kesinti yaşandı. Sistemdeki rezervasyon kayıtlarına erişilemediği için bazı odalar hem acente hem de doğrudan satış kanalı üzerinden birden fazla kez rezerve edilmiş görünüyor. Lobide bekleyen 15 misafir konaklamalarıyla ilgili acil çözüm bekliyor.",
+    choices1: [
+      { letter: "A", label: "Misafirleri VIP lounge'a alıp ikram sun; manuel kayıt defterinden boş kalan üst segment süitlere ücretsiz upgrade yap.", sat: -2, costRatio: 0.015, next: "step2_good" },
+      { letter: "B", label: "Anlaşmalı kardeş 5 yıldızlı otele VIP transfer ayarla ve ilk gece konaklama bedelini otel bütçesinden öde.", sat: -10, costRatio: 0.055, next: "step2_mid" },
+      { letter: "C", label: "Hatanın acenteden kaynaklandığını söyleyip misafirlerden kendi tur operatörlerini aramalarını iste.", sat: -32, costRatio: 0.05, next: "end_bad" },
+      { letter: "D", label: "Sistem gelene kadar lobide beklemelerini söyleyip çıkış yapacak odaların boşalmasını bekle.", sat: -18, costRatio: 0.02, next: "step2_mid" }
+    ],
+    img2: "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1000&q=80",
+    caption2: "ZİNCİRLEME KRİZ: Kat Hizmetleri & Oda Teslim Hattı",
+    caller2: "YENİ ÇAĞRI — AHMET BEY (OPERASYON ŞEFİ)",
+    gender2: "male",
+    text2: "Misafirleri süitlere yönlendirdik ancak sistem kesintisi nedeniyle Kat Hizmetleri departmanı oda durumlarını güncel olarak görüntüleyemiyor. Dört süitin hazırlığı henüz tamamlanmadı ve misafirler odalarının teslim edilmesini bekliyor.",
+    choices2: [
+      { letter: "A", label: "Kat Hizmetleri ekibini telsizle ilgili kata yönlendir; oda hazırlıklarını önceliklendir ve misafirler beklerken teras barda ikram sun.", sat: 2, costRatio: 0.005, next: "end_good" },
+      { letter: "B", label: "Odalar hazırlanana kadar misafirlere ücretsiz akşam yemeği ve odaya meyve-içecek ikramı tanımla.", sat: 0, costRatio: 0.04, next: "end_mid" },
+      { letter: "C", label: "Temizlik bitmeden anahtarları ver; görevlilerin misafirler odadayken temizliği bitirmesini söyle.", sat: -28, costRatio: 0.02, next: "end_bad" },
+      { letter: "D", label: "Misafirleri Spa dinlenme alanına alıp ücretsiz masaj çeki vererek 1 saat beklet.", sat: -3, costRatio: 0.05, next: "end_mid" }
+    ]
+  },
+  marketing: {
+    title: "Pazarlama & Kurumsal İletişim",
+    subtitle: "Dijital Reklam, Marka İmajı, Medya & Kampanya Yönetimi",
+    img1: "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=1000&q=80",
+    caption1: "SAHNE: Kurumsal İletişim & Misafir Şikayet Masası",
+    caller1: "TELSİZ — ZEYNEP HANIM (PAZARLAMA MÜDÜRÜ)",
+    gender1: "female",
+    text1: "Sosyal medyada yayımlanan 'Her şey lüks tatil ve sınırsız spa' kampanyamızdan yararlanarak gelen ilk grup, spa merkezinin tadilatta olduğunu öğrendi. Misafirler, tanıtım içeriği ile sunulan hizmet arasındaki fark nedeniyle memnuniyetsizliklerini sosyal medyada dile getirdi ve ön bürodan açıklama talep etti.",
+    choices1: [
+      { letter: "A", label: "Reklamı anında durdur; misafirleri özel toplantı salonuna alıp özür dile ve özel villa/pavilion ile alternatif masaj hizmeti tanımla.", sat: -3, costRatio: 0.02, next: "step2_good" },
+      { letter: "B", label: "Tüm gruba konaklama bedelinin %25'ini iade et ve sosyal medyadan resmi telafi duyurusu yayınla.", sat: -6, costRatio: 0.06, next: "step2_mid" },
+      { letter: "C", label: "Reklam metnindeki küçük puntolu 'hizmetler değişiklik gösterebilir' maddesini gösterip haklı olduğumuzu savun.", sat: -34, costRatio: 0.03, next: "end_bad" },
+      { letter: "D", label: "Otelin sosyal medya yorumlarını kapatıp paylaşımların kendiliğinden gündemden düşmesini bekle.", sat: -28, costRatio: 0.04, next: "end_bad" }
+    ],
+    img2: "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1000&q=80",
+    caption2: "ZİNCİRLEME KRİZ: Dijital Medya & Acente İlişkileri",
+    caller2: "YENİ ÇAĞRI — MURAT BEY (KURUMSAL İLETİŞİM UZMANI)",
+    gender2: "male",
+    text2: "Oteldeki misafirleri sakinleştirdik ancak paylaşım çoktan yayıldı. Önde gelen iki online seyahat acentesi (OTA) yeni rezervasyonları askıya aldı ve açıklama bekliyor!",
+    choices2: [
+      { letter: "A", label: "Acentelere ve misafirlere şeffaf bir telafi raporu gönder; yeni rezervasyonlara özel 'Garantili Hizmet Paketi' tanımla.", sat: 3, costRatio: 0.015, next: "end_good" },
+      { letter: "B", label: "Acente komisyon oranlarını bu aya özel artırarak satış kanallarını yeniden aktif hale getir.", sat: 0, costRatio: 0.05, next: "end_mid" },
+      { letter: "C", label: "Acentelere cevap vermeyi erteleyip sadece kendi web sitemizden indirimli satışa yönel.", sat: -22, costRatio: 0.03, next: "end_bad" },
+      { letter: "D", label: "Popüler seyahat influencer'larını acil otele davet edip olumlu içerik çektirerek gündemi değiştir.", sat: -2, costRatio: 0.045, next: "end_mid" }
+    ]
+  },
+  strategy: {
+    title: "Kriz Yönetimi & Strateji Departmanı",
+    subtitle: "Risk Analizi, Kriz Masası Liderliği & İtibar Kalkanı",
+    img1: "https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&w=1000&q=80",
+    caption1: "SAHNE: Üst Yönetim Kriz Masası & Risk Kontrol Merkezi",
+    caller1: "TELSİZ — HAKAN BEY (KRİZ YÖNETİMİ DİREKTÖRÜ)",
+    gender1: "male",
+    text1: "Popüler bir şikayet sitesinde anonim bir hesap, dün akşam ana restoranda gıda zehirlenmesi yaşandığını ve yönetimin bunu örtbas ettiğini iddia eden fotoğraflar paylaştı! Rezervasyon iptalleri başladı ve Tarım İlçe Müdürlüğü denetime geliyor!",
+    choices1: [
+      { letter: "A", label: "Kriz masasını topla; son 72 saatin şahit gıda numunelerini laboratuvara gönder, denetime tam şeffaflıkla açıl ve kamuoyuna belgeli açıklama yap.", sat: -2, costRatio: 0.02, next: "step2_good" },
+      { letter: "B", label: "Acilen profesyonel bir kriz PR ajansı ve hukuk ekibiyle anlaşıp asılsız paylaşımlara erişim engeli ve tazminat süreci başlat.", sat: -5, costRatio: 0.055, next: "step2_mid" },
+      { letter: "C", label: "Denetim gelene kadar mutfak kayıtlarını düzenletip olayı tamamen inkar eden sert bir açıklama yayınla.", sat: -35, costRatio: 0.07, next: "end_bad" },
+      { letter: "D", label: "İddianın yalan olduğunu söyleyip misafirlere sessiz kalmalarını rica et; resmi açıklama yapma.", sat: -26, costRatio: 0.04, next: "end_bad" }
+    ],
+    img2: "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1000&q=80",
+    caption2: "ZİNCİRLEME KRİZ: Denetim Raporu & Mevcut Misafir Güveni",
+    caller2: "YENİ ÇAĞRI — SELİN HANIM (KALİTE VE GÜVENLİK MÜDÜRÜ)",
+    gender2: "female",
+    text2: "Resmi denetim temiz çıktı ve numunelerde sorun bulunmadı! Ancak haber yerel basına düştüğü için oteldeki mevcut aileler akşam yemeğine inmeye çekiniyor.",
+    choices2: [
+      { letter: "A", label: "Resmi temiz denetim raporunu lobi ve restoran girişinde paylaş; şef eşliğinde açık mutfak turu düzenleyip güven tazele.", sat: 4, costRatio: 0.005, next: "end_good" },
+      { letter: "B", label: "Tüm misafirlere ücretsiz oda servisi seçeneği sun ve konaklama faturalarında jest indirimi uygula.", sat: 1, costRatio: 0.05, next: "end_mid" },
+      { letter: "C", label: "Rapor temiz çıktığı için ekstra bir bilgilendirme yapma; isteyenin yemeğe inmesini bekle.", sat: -18, costRatio: 0.01, next: "end_bad" },
+      { letter: "D", label: "Akşam yemeğini iptal edip dışarıdan anlaşmalı catering firmasından kapalı kutu yemek dağıt.", sat: -12, costRatio: 0.045, next: "end_mid" }
+    ]
+  },
+  hr: {
+    title: "İnsan Kaynakları & Personel Yönetimi",
+    subtitle: "Kadro Planlaması, Vardiya Dengesi & Çalışan Motivasyonu",
+    img1: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1000&q=80",
+    caption1: "SAHNE: İnsan Kaynakları & Personel Koordinasyon Ofisi",
+    caller1: "TELSİZ — ELİF HANIM (İK MÜDÜRÜ)",
+    gender1: "female",
+    text1: "Doluluk %85'e çıkmışken Kat Hizmetleri ve F&B'deki 4 deneyimli personel düşük ücret ve yoğun tempo nedeniyle istifa dilekçesi verdi! Kalan ekip de 'Fazla mesai ücreti verilmezse çalışmayız' diyerek iş yavaşlatma başlattı!",
+    choices1: [
+      { letter: "A", label: "Ekiple acil toplantı yap; fazla mesai ücretlerini ve sezon performans primini onayla, istifa eden 4 kişiyle birebir görüşüp ikna et.", sat: -2, costRatio: 0.03, next: "step2_good" },
+      { letter: "B", label: "Kalan personele mesai ödemesi tanımla ve dışarıdan acil yevmiyeli destek personel çağırarak vardiyayı doldur.", sat: -5, costRatio: 0.05, next: "step2_mid" },
+      { letter: "C", label: "İş yavaşlatan personele disiplin tutanağı tutup tazminatsız işten çıkarma tehdidinde bulun.", sat: -35, costRatio: 0.04, next: "end_bad" },
+      { letter: "D", label: "İstifaları hemen kabul et; idari ofis personelini temizlik ve garsonluk yapmaya zorla.", sat: -24, costRatio: 0.02, next: "end_bad" }
+    ],
+    img2: "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=1000&q=80",
+    caption2: "ZİNCİRLEME KRİZ: Yeni Personel Adaptasyonu & Hizmet Kalitesi",
+    caller2: "YENİ ÇAĞRI — AHMET BEY (OPERASYON MÜDÜRÜ)",
+    gender2: "male",
+    text2: "İlk aşamadaki personel ihtiyacı karşılandı. Ancak geçici destek ekibinin otel standartlarına henüz tam olarak hâkim olmaması nedeniyle servis ve oda düzeninde bazı aksaklıklar yaşanıyor. Misafirlerden ilk geri bildirimler alınmaya başladı.",
+    choices2: [
+      { letter: "A", label: "Deneyimli şefleri yeni personellere 'mentor (eşlikçi)' olarak ata ve 30 dakikalık hızlı oryantasyonla kritik noktaları denetle.", sat: 3, costRatio: 0.005, next: "end_good" },
+      { letter: "B", label: "Yeni personeli sadece arka plan (bulaşık, depo, taşıma) işlerine çekip misafir önündeki alanlara kıdemli ekibi yerleştir.", sat: 1, costRatio: 0.015, next: "end_mid" },
+      { letter: "C", label: "Misafirlere personel değişikliği hakkında kısa bir açıklama yapıp yaşanan aksaklıklar için anlayış rica et.", sat: -25, costRatio: 0.02, next: "end_bad" },
+      { letter: "D", label: "Hizmet kalitesi oturana kadar otelin bazı restoran ve bar ünitelerini geçici olarak kapat.", sat: -16, costRatio: 0.03, next: "end_mid" }
+    ]
+  },
+  fb: {
+    title: "Yiyecek & İçecek (F&B) Departmanı",
+    subtitle: "Mutfak, Banket & Restoran Operasyonları",
+    img1: "https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=1000&q=80",
+    caption1: "SAHNE: Ana Restoran Açık Büfe & Banket Servis Hattı",
+    caller1: "TELSİZ — MURAT BEY (F&B MÜDÜRÜ)",
+    gender1: "male",
+    text1: "400 kişilik kongre gala yemeği ile akşam açık büfe servisi aynı saat aralığına denk geldi. Ana mutfakta sıcak yemeklerin hazırlanması ve servise çıkarılmasında ciddi bir yoğunluk oluştu. Gala salonu 10 dakika içinde misafir kabul etmeye başlayacak.",
+    choices1: [
+      { letter: "A", label: "Açık büfe soğuk istasyonları self-servis düzene geçirip servis ekibinin yarısını hızla gala salonuna kaydır.", sat: -3, costRatio: 0, next: "step2_good" },
+      { letter: "B", label: "A'la Carte mutfak ekibini gala tabaklamasına çek ve dışarıdan acil yevmiyeli garson desteği çağır.", sat: 0, costRatio: 0.035, next: "step2_mid" },
+      { letter: "C", label: "Kongre organizatörüne gala başlangıcını 35 dakika ertelediğimizi bildirip misafirleri fuayede beklet.", sat: -25, costRatio: 0.07, next: "end_bad" },
+      { letter: "D", label: "Açık büfe açılışını 30 dakika geri çekip aile misafirlerini erken içeri alarak yoğunluğu böl.", sat: -12, costRatio: 0.02, next: "step2_mid" }
+    ],
+    img2: "https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=1000&q=80",
+    caption2: "ZİNCİRLEME KRİZ: Mutfak Şefi & Alerjen Büfesi Hattı",
+    caller2: "YENİ ÇAĞRI — ZEYNEP HANIM (EXECUTIVE CHEF)",
+    gender2: "female",
+    text2: "Gala vaktinde başladı ama personel kaydırması yüzünden ana restorandaki glutensiz ve alerjen büfesi yenilenemedi. Çölyak hastası misafirlerin bulunduğu 3 aile girişte tepki gösteriyor!",
+    choices2: [
+      { letter: "A", label: "Diyet şefini doğrudan masalara gönder; misafirlerin alerjen listesine göre kişiye özel sıcak tabaklar hazırlat.", sat: 4, costRatio: 0.005, next: "end_good" },
+      { letter: "B", label: "Aileleri o akşam ücretsiz özel A'la Carte restorana davet et ve ertesi gün için ücretsiz Spa/Pavilion tanımla.", sat: 2, costRatio: 0.045, next: "end_mid" },
+      { letter: "C", label: "Misafirlere standart büfedeki salata ve ızgaraların güvenli olduğunu söyleyip oradan seçim yapmalarını öner.", sat: -30, costRatio: 0.06, next: "end_bad" },
+      { letter: "D", label: "Oda servisi menüsünden ücretsiz sipariş vermelerini sağla ve faturadan %15 indirim düş.", sat: -2, costRatio: 0.06, next: "end_mid" }
+    ]
+  },
+  hk_tech: {
+    title: "Kat Hizmetleri & Teknik Servis",
+    subtitle: "Oda Hijyeni, Tesisat Arızası & İklimlendirme",
+    img1: "https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1000&q=80",
+    caption1: "SAHNE: Otel Odası Tesisat Arızası & Su Sızıntısı Müdahalesi",
+    caller1: "TELSİZ — HAKAN BEY (TEKNİK SERVİS MÜDÜRÜ)",
+    gender1: "male",
+    text1: "4. kattaki ana su basınç borusunda çatlak oluştu! İki lüks odanın tavanından yoğun su sızıntısı başladı ve su alt kattaki koridora doğru ilerliyor!",
+    choices1: [
+      { letter: "A", label: "Sadece 4. kat kolon vanasını kapatıp o kattaki 6 odayı başka katlara taşı; kat hizmetleriyle eş zamanlı su tahliyesi başlat.", sat: -3, costRatio: 0.02, next: "step2_good" },
+      { letter: "B", label: "Dışarıdan acil profesyonel tesisat ekibi ve endüstriyel kurutma makineleri çağırarak gece boyu onarım yaptır.", sat: -6, costRatio: 0.05, next: "step2_mid" },
+      { letter: "C", label: "Basıncı düşürmek için tüm otelin ana su şebekesini 3 saat boyunca tamamen kapat.", sat: -32, costRatio: 0.01, next: "end_bad" },
+      { letter: "D", label: "Sızıntının altına kovalar ve havlular koyup misafirler sabah çıkış yapana kadar müdahaleyi ertele.", sat: -35, costRatio: 0.08, next: "end_bad" }
+    ],
+    img2: "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=1000&q=80",
+    caption2: "ZİNCİRLEME KRİZ: Oda Hazırlığı & İklimlendirme Kontrolü",
+    caller2: "YENİ ÇAĞRI — ELİF HANIM (KAT HİZMETLERİ ŞEFİ)",
+    gender2: "female",
+    text2: "Su sızıntısı kontrol altına alındı. Ancak nem sensörünün devreye girmesiyle lobi ve restoranın iklimlendirme sistemi geçici olarak devre dışı kaldı. Ayrıca başka odalara alınan misafirlerin yeni odalarında bazı tekstil ürünlerinin eksik olduğu bildirildi.",
+    choices2: [
+      { letter: "A", label: "Otomasyon panosundan nem alarmını sıfırlayıp yedek soğutmayı aç; kat şefiyle taşınan odalara VIP tekstil seti gönder.", sat: 3, costRatio: 0.005, next: "end_good" },
+      { letter: "B", label: "Taşınabilir klima üniteleri kurdur ve taşınan misafirlere ücretsiz akşam yemeği ikramı tanımla.", sat: 0, costRatio: 0.035, next: "end_mid" },
+      { letter: "C", label: "Yetkili servisin sabah gelmesini bekle ve misafirlere balkon kapılarını açık tutmalarını söyle.", sat: -25, costRatio: 0.01, next: "end_bad" },
+      { letter: "D", label: "Restoran servisini açık havadaki havuz başına taşıyıp içerideki salonu tamamen boşalt.", sat: -4, costRatio: 0.04, next: "end_mid" }
+    ]
+  }
+};
+
+// Her departman için 3., 4. ve 5. aşamalar: ana kararın etkileri yeni olaylar doğurur.
+const FOLLOW_UPS = {
+  fo: [
+    {caption:"ZİNCİRLEME KRİZ 3: Rezervasyon Mutabakatı", caller:"YENİ ÇAĞRI — DİLAN HANIM (REZERVASYON ŞEFİ)", gender:"female", text:"PMS erişimi kısmen geri geldi. Ancak manuel kayıtlarla acente kayıtları arasında oda tipi ve ödeme bilgisi uyuşmazlıkları tespit edildi. İki misafirin aynı oda için farklı fiyatlardan rezervasyon yaptığı görülüyor. Acente temsilcisi yazılı mutabakat bekliyor.", focus:"Rezervasyon ve fiyat uyuşmazlığını nasıl yöneteceksin?", options:["Manuel kayıtları kanal bazında karşılaştır; misafir onaylarını ve ödeme belgelerini kontrol ederek tek bir mutabakat listesi oluştur.","Fiyat farkını misafire yansıtmak yerine yönetici onayıyla en düşük teyitli fiyatı uygula ve acenteye yazılı bilgi ver.","Kayıtlar netleşmeden tüm rezervasyonları iptal et ve misafirlerden yeniden rezervasyon yapmalarını iste.","Uyuşmazlığı çözmeden oda ücretlerini sistemde rastgele eşitle ve gün sonuna bırak."]},
+    {caption:"ZİNCİRLEME KRİZ 4: Check-in Yoğunluğu ve Bilgi Akışı", caller:"YENİ ÇAĞRI — EMRE BEY (LOJİSTİK VE ÖN BÜRO ŞEFİ)", gender:"male", text:"Rezervasyon listesi büyük ölçüde doğrulandı. Buna rağmen lobide yeni bir yoğunluk oluştu; transfer araçları aynı anda geldi ve misafirlerin bagajları farklı odalara yönlendirildi. Ön büro ile bellboy ekibi arasında koordinasyon gecikiyor.", focus:"Lobi operasyonunu nasıl düzenleyeceksin?", options:["Misafirleri geliş sırasına göre gruplandır; bagaj etiketlerini oda listesiyle eşleştir ve tek bir koordinatör üzerinden ekipleri yönlendir.","Önceliği çocuklu ve hareket desteğine ihtiyaç duyan misafirlere ver; diğer misafirlere net bekleme süresi bildir.","Bagajları lobide toplu bırakıp ekiplerin boşaldıkça dağıtmasını bekle.","Yoğunluğu azaltmak için misafirlerin bagajlarını kendilerinin taşımasını zorunlu tut."]},
+    {caption:"ZİNCİRLEME KRİZ 5: Misafir Geri Bildirimi ve Kapanış", caller:"YENİ ÇAĞRI — SELİN HANIM (ÖN BÜRO MÜDÜRÜ)", gender:"female", text:"Check-in süreci tamamlandı. Şimdi yönetim, yaşanan kesintinin tekrarlanmaması ve misafirlerin güveninin yeniden kazanılması için kapanış raporu istiyor. Bazı misafirler yaşadıkları gecikmenin yazılı açıklamasını talep ediyor.", focus:"Kriz sonrası süreci nasıl tamamlayacaksın?", options:["Misafirlere kişisel bilgilendirme yap; olay ve telafi kayıtlarını raporla, PMS yedekleme ve manuel kayıt prosedürünü güncelle.","Şikâyet bırakan misafirlere ölçülü telafi sun; vardiya ekibiyle kısa değerlendirme toplantısı yap.","Kriz sona erdiği için kayıtları kapat ve ek bir takip çalışması yürütme.","Gecikmelerin sorumluluğunu yalnızca acentelere yükleyen toplu bir açıklama yayımla."]}
+  ],
+  marketing: [
+    {caption:"ZİNCİRLEME KRİZ 3: Kampanya İçeriği ve Misafir Telafisi", caller:"YENİ ÇAĞRI — ECE HANIM (DİJİTAL PAZARLAMA UZMANI)", gender:"female", text:"Kampanya durduruldu ancak reklamın eski görselleri bazı satış kanallarında hâlâ yayında. Yeni gelen misafirler de spa hizmetinin kapalı olduğunu rezervasyon sonrasında öğrenmiş. Marka ekibi tüm kanallarda tutarlı bir açıklama bekliyor.", focus:"Yanlış veya güncel olmayan kampanya bilgisini nasıl düzelteceksin?", options:["Tüm kanallardaki içeriği eş zamanlı güncelle; hizmet durumunu açıkça belirt ve etkilenen rezervasyon sahiplerine doğrudan ulaş.","Satış kanallarına güncel hizmet listesi gönder; yeni rezervasyonlarda alternatif wellness hizmetini açıkça tanımla.","Yalnızca kendi web sitendeki reklamı kaldır ve diğer kanalların kendiliğinden güncellenmesini bekle.","Kampanya görsellerini değiştirmeden açıklama taleplerine standart olmayan yanıtlar ver."]},
+    {caption:"ZİNCİRLEME KRİZ 4: Acente Güveni ve İptal Talepleri", caller:"YENİ ÇAĞRI — MURAT BEY (ACENTE İLİŞKİLERİ YÖNETİCİSİ)", gender:"male", text:"İki OTA yeni rezervasyonları yeniden açmayı değerlendiriyor. Ancak acenteler, hizmetin hangi tarihte yeniden sunulacağını ve mevcut rezervasyonların nasıl telafi edileceğini yazılı olarak öğrenmek istiyor. İptal talepleri devam ediyor.", focus:"Satış ortaklarıyla güveni nasıl yeniden kuracaksın?", options:["Acentelere tarih ve hizmet kapsamı içeren doğrulanmış bir bilgilendirme gönder; mevcut rezervasyonlar için ortak çözüm masası kur.","Acentelere yalnızca telafi bütçesini bildir ve hizmet takvimini kesinleşince paylaş.","İptal taleplerini yanıtlamayıp satışların kendiliğinden normale dönmesini bekle.","Acentelere gerçeği yansıtmayan kesin açılış tarihi vererek rezervasyonları hızla açtır."]},
+    {caption:"ZİNCİRLEME KRİZ 5: Marka İtibarı ve Kampanya Kontrolü", caller:"YENİ ÇAĞRI — ZEYNEP HANIM (PAZARLAMA MÜDÜRÜ)", gender:"female", text:"Kampanya güncellendi ve acenteler bilgilendirildi. Yönetim, benzer bir iletişim hatasının tekrar etmemesi için yeni onay süreci ve ölçülebilir bir itibar takip planı talep ediyor.", focus:"Kriz sonrası marka güvenini nasıl koruyacaksın?", options:["Pazarlama, operasyon ve hukuk onayını içeren yayın kontrol listesi kur; yorumları ve şikâyet eğilimlerini düzenli raporla.","Kampanya metinlerini iki departmana kontrol ettir ve misafir geri bildirimlerini haftalık değerlendir.","Kriz sona erdiği için kampanya onay sürecini değiştirmeden devam et.","Olumsuz yorumları takip etmek yerine yalnızca olumlu içerik paylaşımına bütçe ayır."]}
+  ],
+  strategy: [
+    {caption:"ZİNCİRLEME KRİZ 3: Resmî Süreç ve Kanıt Yönetimi", caller:"YENİ ÇAĞRI — PINAR HANIM (KALİTE GÜVENCE SORUMLUSU)", gender:"female", text:"Denetim ekibi ön incelemeyi tamamladı ve bazı sıcaklık takip formları ile tedarikçi teslim kayıtlarının yeniden incelenmesini istedi. Sosyal medyada ise doğrulanmamış yeni yorumlar paylaşılmaya devam ediyor.", focus:"Resmî inceleme ve bilgi akışını nasıl yöneteceksin?", options:["Belgeleri değiştirmeden muhafaza et; eksik kayıtları açıkça belirt ve denetim ekibine tek sorumlu üzerinden doğrulanmış bilgi sun.","Kalite ekibiyle kayıtları çapraz kontrol et; tedarikçi belgelerini ve düzeltici faaliyetleri dosyala.","Eksik formları sonradan doldurup olay anında hazırlanmış gibi sun.","İnceleme tamamlanmadan kamuoyuna kesin ve kapsamlı bir sonuç açıklaması yap."]},
+    {caption:"ZİNCİRLEME KRİZ 4: Tedarikçi ve Operasyon Sürekliliği", caller:"YENİ ÇAĞRI — HAKAN BEY (OPERASYON DİREKTÖRÜ)", gender:"male", text:"Tedarikçi kayıtlarında teslimat saatlerine ilişkin farklılıklar belirlendi. Mutfak, mevcut stokların güvenli ve izlenebilir biçimde yönetilmesini; satın alma ekibi ise tedarikçi performansının değerlendirilmesini istiyor.", focus:"Operasyonun güvenli devamlılığını nasıl sağlayacaksın?", options:["İzlenebilirliği doğrulanamayan ürünleri kullanıma alma; alternatif onaylı tedarikçiye geç ve tüm kararları kayıt altına al.","Satın alma ve kalite ekipleriyle tedarikçi denetimi planla; uygun ürünlerle kontrollü hizmete devam et.","Stok kaybı yaşamamak için tüm ürünleri ek kontrol yapmadan servise çıkar.","Tedarikçiyle sorun yaşanmaması için kayıt farklılıklarını rapora ekleme."]},
+    {caption:"ZİNCİRLEME KRİZ 5: Kriz Sonrası Kurumsal Öğrenme", caller:"YENİ ÇAĞRI — GENEL MÜDÜR YARDIMCISI", gender:"male", text:"Misafir iletişimi ve operasyon normale dönüyor. Yönetim kurulu, olayın nedenlerini, alınan önlemleri ve tekrarını önleyecek sorumluluk takvimini içeren bir kriz sonrası rapor bekliyor.", focus:"Krizden kurumsal öğrenme sağlamak için ne yapacaksın?", options:["Kök neden analizi yap; sorumlu kişileri ve tamamlanma tarihlerini belirle, tatbikat ve denetim takvimi oluştur.","Departman yöneticileriyle değerlendirme toplantısı yap ve kritik kontrol noktalarını aylık izle.","Olayı kapatıp yalnızca maliyet tablosunu yönetime ilet.","Sorumluluğu tek bir çalışana yükleyerek süreç değişikliği yapmadan dosyayı kapat."]}
+  ],
+  hr: [
+    {caption:"ZİNCİRLEME KRİZ 3: Vardiya Planı ve İş Yükü Dengesi", caller:"YENİ ÇAĞRI — MELİS HANIM (İK UZMANI)", gender:"female", text:"İlk görüşmelerden sonra vardiya için geçici çözüm sağlandı. Ancak çalışanlar görev dağılımının adil olmadığını ve dinlenme sürelerinin yetersiz kaldığını bildiriyor. İki departmanda yeniden iş yavaşlama riski oluştu.", focus:"İş yükü ve vardiya adaletini nasıl sağlayacaksın?", options:["Departman bazlı iş yükü analizi yap; vardiyaları dinlenme sürelerine ve yetkinliklere göre yeniden düzenle.","Gönüllü ek mesai havuzu oluştur; ücret ve izin karşılıklarını yazılı biçimde duyur.","En deneyimli personele tüm kritik görevleri vererek diğer çalışanları ikincil işlere yönlendir.","İş yavaşlatan çalışanları dinlemeden vardiyaları daha da uzat."]},
+    {caption:"ZİNCİRLEME KRİZ 4: Hizmet Kalitesi ve Oryantasyon", caller:"YENİ ÇAĞRI — AHMET BEY (OPERASYON MÜDÜRÜ)", gender:"male", text:"Yeni vardiya düzeni başladı. Buna rağmen geçici personelin bazı görevlerde desteğe ihtiyacı var; misafir geri bildirimlerinde servis ve oda hazırlığı süreleriyle ilgili tutarsızlıklar görülüyor.", focus:"Yeni ekibin hizmet standardına uyumunu nasıl hızlandıracaksın?", options:["Görev bazlı kısa eğitimler ve kontrol listeleri uygula; deneyimli çalışanları mentorluk için görevlendir.","Yeni personeli yetkinliği doğrulanana kadar gözetimli görevlerde çalıştır ve vardiya sonunda geri bildirim ver.","Eğitim süresini kaldırıp tüm çalışanları doğrudan yoğun vardiyaya yerleştir.","Misafir şikâyetlerini geçici personelin kişisel hatası olarak değerlendirip yönetsel süreci inceleme."]},
+    {caption:"ZİNCİRLEME KRİZ 5: Çalışan Bağlılığı ve Takip", caller:"YENİ ÇAĞRI — ELİF HANIM (İK MÜDÜRÜ)", gender:"female", text:"Operasyonel göstergeler toparlanıyor. Ancak çalışan temsilcileri ücret, kariyer gelişimi ve sezon sonu izin planlarının yazılı güvenceye alınmasını talep ediyor.", focus:"Çalışan bağlılığını uzun vadede nasıl güçlendireceksin?", options:["Düzenli çalışan toplantıları, şeffaf ücret/mesai takibi ve eğitim-kariyer planı içeren bir eylem takvimi hazırla.","Anonim memnuniyet anketi yap ve öncelikli sorunlar için yöneticilere sorumluluk ata.","Yoğun sezon bitene kadar geri bildirim taleplerini ertele.","Çalışan taleplerini yalnızca sözlü olarak yanıtla ve takip tarihi belirleme."]}
+  ],
+  fb: [
+    {caption:"ZİNCİRLEME KRİZ 3: Alerjen Bilgisi ve Servis Doğrulaması", caller:"YENİ ÇAĞRI — ZEYNEP HANIM (EXECUTIVE CHEF)", gender:"female", text:"Özel tabaklar hazırlanıyor ancak servis ekibinin bir kısmı alerjen bilgilerini güncel menüyle eşleştirmekte zorlanıyor. Bir misafir, siparişinin içeriği hakkında yeniden teyit istiyor.", focus:"Alerjen iletişimi ve servis doğruluğunu nasıl güvenceye alacaksın?", options:["Siparişleri mutfak ve servis arasında yazılı alerjen teyidiyle aktar; içerik doğrulanmadan tabağı servise çıkarma.","Alerjen matrisi ve ayrı servis kontrolü kullan; ilgili misafire sorumlu personel üzerinden bilgi ver.","Standart reçeteyi esas alıp misafirin ek teyit talebini gereksiz gör.","Servis hızını korumak için içerik teyidini servis sonrasına bırak."]},
+    {caption:"ZİNCİRLEME KRİZ 4: Banket Zamanlaması ve Stok Yönetimi", caller:"YENİ ÇAĞRI — MURAT BEY (BANKET MÜDÜRÜ)", gender:"male", text:"Gala servisi devam ederken bazı sıcak yemeklerin yenilenme süresi uzadı. Aynı zamanda açık büfede belirli ürünlerde stok azalıyor ve mutfak yeni üretim planı bekliyor.", focus:"Servis sürekliliğini ve stok kontrolünü nasıl sağlayacaksın?", options:["Satış ve tüketim hızını takip ederek güvenli üretim partileri planla; banket ve açık büfe sorumlularını ayrı koordine et.","Menüyü misafirlere önceden bildirerek sınırlı sayıdaki ürünleri kontrollü biçimde yenile.","Stok azalan ürünleri haber vermeden farklı ürünlerle değiştir.","Üretim yetişmediği hâlde tüm istasyonları aynı anda açık tut ve kalite kontrolünü azalt."]},
+    {caption:"ZİNCİRLEME KRİZ 5: Gıda Güvenliği ve Operasyon Sonrası Rapor", caller:"YENİ ÇAĞRI — KALİTE ŞEFİ", gender:"female", text:"Servis tamamlandı. Kalite ekibi, alerjen talepleri, üretim miktarları ve servis gecikmelerine ilişkin kayıtların tek raporda toplanmasını; bir sonraki etkinlik için önleyici plan hazırlanmasını istiyor.", focus:"Etkinlik sonrası kalite ve verimlilik değerlendirmesini nasıl yapacaksın?", options:["Alerjen ve üretim kayıtlarını kontrol et; fire, servis süresi ve misafir geri bildirimlerini analiz ederek yeni görev planı hazırla.","Şeflerle kısa değerlendirme yap; kritik ürünler için stok ve görev sorumlularını önceden belirle.","Etkinlik sorunsuz bittiği için kayıtları incelemeden dosyayı kapat.","Gecikmeleri yalnızca personel sayısına bağla ve menü/üretim planını değerlendirme."]}
+  ],
+  hk_tech: [
+    {caption:"ZİNCİRLEME KRİZ 3: Oda Güvenliği ve Teknik Kontrol", caller:"YENİ ÇAĞRI — HAKAN BEY (TEKNİK SERVİS MÜDÜRÜ)", gender:"male", text:"Su sızıntısı olan odalarda ilk kurutma işlemi tamamlandı. Teknik ekip, elektrik ve nem kontrolleri bitmeden odaların yeniden satışa açılmaması gerektiğini bildirdi. Ön büro ise oda kapasitesinin azalması nedeniyle alternatif plan istiyor.", focus:"Oda güvenliği ile kapasite yönetimini nasıl dengeleyeceksin?", options:["Teknik uygunluk onayı alınana kadar odaları kapalı tut; ön büroyla alternatif oda ve misafir bilgilendirme planı oluştur.","Kontrolü tamamlanan odaları kademeli aç; her oda için teknik onay kaydı tut.","Doluluk baskısı nedeniyle kurutma tamamlanan tüm odaları kontrol raporu olmadan satışa aç.","Oda kapasitesini korumak için misafirleri arızalı odalara geri yönlendir."]},
+    {caption:"ZİNCİRLEME KRİZ 4: Misafir Taşınması ve Kat Hizmetleri", caller:"YENİ ÇAĞRI — ELİF HANIM (KAT HİZMETLERİ ŞEFİ)", gender:"female", text:"Taşınan misafirlerin bir kısmı yeni odalarında tekstil ve kişisel ihtiyaç eksikleri bildirdi. Kat hizmetleri ekibi aynı anda hem normal oda temizliğini hem de taşınan odaların son kontrollerini yürütüyor.", focus:"Kat hizmetleri iş akışını nasıl önceliklendireceksin?", options:["Taşınan odalar için ayrı kontrol listesi ve sorumlu ekip belirle; eksikleri misafir odasına teslim öncesi tamamla.","Misafir ilişkileriyle eksik listesi oluştur; acil ihtiyaçları önceliklendirip tamamlanma saati bildir.","Eksikleri misafirlerin kendilerinin talep etmesini bekle.","Normal oda temizliğini durdurmadan ekibe kontrolsüz ek görev yükle."]},
+    {caption:"ZİNCİRLEME KRİZ 5: Bakım Planı ve Önleyici Yönetim", caller:"YENİ ÇAĞRI — TESİS YÖNETİMİ SORUMLUSU", gender:"male", text:"Misafirler yeni odalarına yerleşti ve teknik sistemler kademeli olarak normale döndü. Genel müdürlük, benzer arızaların tekrarlanmaması için bakım takvimi ve olay sonrası rapor talep ediyor.", focus:"Teknik krizi kalıcı iyileştirmeye nasıl dönüştüreceksin?", options:["Arıza nedenini raporla; basınç, nem ve iklimlendirme kontrolleri için periyodik bakım ve sorumlu takvimi oluştur.","Kritik ekipmanlar için yedek parça ve acil müdahale listesi hazırla; vardiya ekibine prosedür eğitimi ver.","Sistem normale döndüğü için ek bakım veya kontrol planı oluşturmadan dosyayı kapat.","Bakım maliyetini azaltmak için periyodik kontrollerin sıklığını düşür."]}
+  ]
+};
+
+let state = {
+  hotelKey: null,
+  deptKey: null,
+  sat: 100,
+  budget: 0,
+  initialBudget: 0,
+  soundEnabled: true,
+  lastSnapshot: null,
+  selectedVoiceURI: '',
+  chainIndex: 0
+};
+
+let availableVoices = [];
+
+function loadVoices() {
+  if (!('speechSynthesis' in window)) return;
+  const all = window.speechSynthesis.getVoices();
+  const turkish = all.filter(v => (v.lang || '').toLowerCase().startsWith('tr'));
+  availableVoices = turkish.length ? turkish : all;
+
+  // Prefer installed Turkish neural/natural voices where the device provides them.
+  availableVoices.sort((a, b) => voiceScore(b) - voiceScore(a));
+}
+
+function voiceScore(v) {
+  const n = (v.name || '').toLowerCase();
+  let score = 0;
+  // Prefer Turkish female-sounding neural voices when the device exposes them.
+  if (n.includes('emel')) score += 45;
+  if (n.includes('female') || n.includes('woman') || n.includes('kadın')) score += 35;
+  if (n.includes('neural')) score += 32;
+  if (n.includes('natural')) score += 28;
+  if (n.includes('online')) score += 22;
+  if (n.includes('premium')) score += 18;
+  if (n.includes('google') && (n.includes('tr') || n.includes('turk'))) score += 16;
+  if (n.includes('tr-tr') || n.includes('turkish') || n.includes('türkçe')) score += 12;
+  if (n.includes('compact') || n.includes('espeak') || n.includes('robot')) score -= 30;
+  return score;
+}
+if ('speechSynthesis' in window) {
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+let speechQueue = [];
+function speakText(text, gender = 'female') {
+  if (!state.soundEnabled || !('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  speechQueue = [];
+  loadVoices();
+  const sentences = String(text).match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [String(text)];
+  const chosen = state.selectedVoiceURI
+    ? availableVoices.find(v => v.voiceURI === state.selectedVoiceURI)
+    : availableVoices[0];
+  sentences.forEach((sentence, index) => {
+    const clean = sentence.trim();
+    if (!clean) return;
+    const utter = new SpeechSynthesisUtterance(clean);
+    utter.lang = 'tr-TR';
+    utter.rate = 0.98;
+    utter.pitch = gender === 'male' ? 0.96 : 1.08;
+    utter.volume = 1;
+    if (chosen) utter.voice = chosen;
+    speechQueue.push(utter);
+  });
+  const playNext = () => {
+    if (!speechQueue.length || !state.soundEnabled) return;
+    const utter = speechQueue.shift();
+    utter.onend = () => window.setTimeout(playNext, 170);
+    utter.onerror = () => window.setTimeout(playNext, 170);
+    window.speechSynthesis.speak(utter);
+  };
+  playNext();
+}
+
+function stopSpeech() {
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+
+function playBeep(type = 'click') {
+  if (!state.soundEnabled) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    if (type === 'radio') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.frequency.setValueAtTime(1120, ctx.currentTime + 0.12);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.28);
+    } else if (type === 'good') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(523, ctx.currentTime);
+      osc.frequency.setValueAtTime(659, ctx.currentTime + 0.12);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.3);
+    } else if (type === 'bad') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(220, ctx.currentTime);
+      osc.frequency.setValueAtTime(160, ctx.currentTime + 0.15);
+      gain.gain.setValueAtTime(0.07, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.32);
+    } else {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(600, ctx.currentTime);
+      gain.gain.setValueAtTime(0.04, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.08);
+    }
+  } catch (e) {}
+}
+
+function toggleSound() {
+  state.soundEnabled = !state.soundEnabled;
+  const btn = document.getElementById('sound-toggle');
+  btn.textContent = state.soundEnabled ? 'Ses: Açık' : 'Ses: Kapalı';
+  if (!state.soundEnabled) stopSpeech();
+}
+
+// Akıllı Kaybolan Üst Bar
+let lastScrollY = window.scrollY;
+window.addEventListener('scroll', () => {
+  const topBar = document.getElementById('top-bar');
+  const currentY = window.scrollY;
+  if (currentY > 90 && currentY > lastScrollY) {
+    topBar.classList.add('hidden');
+  } else {
+    topBar.classList.remove('hidden');
+  }
+  lastScrollY = currentY;
+});
+
+function formatMoney(num) {
+  return Math.round(num).toLocaleString('tr-TR') + ' ₺';
+}
+
+function updateStats() {
+  const satEl = document.getElementById('stat-sat');
+  const budEl = document.getElementById('stat-bud');
+  satEl.textContent = `Memnuniyet: %${state.sat}`;
+  satEl.style.color = state.sat >= 80 ? '#34d399' : (state.sat >= 55 ? '#fbbf24' : '#f87171');
+  budEl.textContent = state.hotelKey ? `Bütçe: ${formatMoney(state.budget)}` : 'Bütçe: Seçilmedi';
+}
+
+function toggleInfo() {
+  const panel = document.getElementById('info-panel');
+  const arrow = document.getElementById('info-arrow');
+  panel.classList.toggle('open');
+  arrow.textContent = panel.classList.contains('open') ? '▲ Gizle' : '▼ Göster';
+}
+
+function closeInfoPanel() {
+  const panel = document.getElementById('info-panel');
+  const arrow = document.getElementById('info-arrow');
+  if (panel) panel.classList.remove('open');
+  if (arrow) arrow.textContent = '▼ Göster';
+}
+
+function renderHotelInfo() {
+  const wrapper = document.getElementById('hotel-info-wrapper');
+  const panel = document.getElementById('info-panel');
+  const label = document.getElementById('info-btn-label');
+  if (!state.hotelKey) {
+    wrapper.style.display = 'none';
+    return;
+  }
+  const h = HOTELS[state.hotelKey];
+  wrapper.style.display = 'block';
+  label.textContent = `${h.name} — Otel Bilgi Sekmesi (Detaylar için Tıkla)`;
+  panel.innerHTML = `
+    <p style="font-size:18px; font-weight:700; color:#ffffff; margin-bottom:4px;">${h.name} (${h.location})</p>
+    <p style="color:#cbd5e1; margin-bottom:10px;">${h.concept}</p>
+    <div class="info-grid">
+      <div class="info-item"><strong>Kapasite</strong>${h.rooms}</div>
+      <div class="info-item"><strong>İnsan Kaynağı</strong>${h.staff}</div>
+      <div class="info-item"><strong>Misafir Profili</strong>${h.guests}</div>
+      <div class="info-item"><strong>Güncel Operasyon Durumu</strong>${h.status}</div>
+    </div>
+    <p style="font-size:13px; color:#94a3b8; margin-top:10px;">*Not: Otel isimleri ve kapasiteleri gerçek sektör standartları baz alınarak eğitim amacıyla kurgulanmıştır.</p>
+  `;
+}
+
+function triggerRadioTransition(deptTitle, callback) {
+  const overlay = document.getElementById('radio-overlay');
+  const label = document.getElementById('radio-dept-label');
+  label.textContent = deptTitle;
+  overlay.classList.add('active');
+  playBeep('radio');
+  setTimeout(() => {
+    overlay.classList.remove('active');
+    callback();
+  }, 950);
+}
+
+function buildVoiceControlsHTML(textKey, gender) {
+  let options = '<option value="">Cihazın en doğal Türkçe sesi</option>';
+  availableVoices.forEach(v => {
+    const sel = v.voiceURI === state.selectedVoiceURI ? 'selected' : '';
+    options += `<option value="${v.voiceURI}" ${sel}>${v.name}</option>`;
+  });
+  return `
+    <div class="voice-controls">
+      <select class="voice-select" onchange="changeVoice(this.value, '${textKey}', '${gender}')">${options}</select>
+      <button class="tts-btn" onclick="replayVoice('${textKey}', '${gender}')">Dinle</button>
+      <span style="font-size:12px;color:#cbd5e1;">Ses doğallığı cihazdaki Türkçe ses paketine bağlıdır.</span>
+    </div>
+  `;
+}
+
+function changeVoice(uri, textKey, gender) {
+  state.selectedVoiceURI = uri;
+  replayVoice(textKey, gender);
+}
+
+function replayVoice(textKey, gender) {
+  const s = SCENARIOS[state.deptKey];
+  let txt = '';
+  if (textKey === 'text1') txt = s.text1;
+  else if (textKey === 'text2') txt = s.text2;
+  else {
+    const stageIndex = Number(textKey.replace('chain', ''));
+    const stage = FOLLOW_UPS[state.deptKey]?.[stageIndex];
+    if (stage) txt = stage.text;
+  }
+  if (txt) speakText(txt, gender);
+}
+
+function showHome() {
+  stopSpeech();
+  playBeep('click');
+  state = { ...state, hotelKey: null, deptKey: null, sat: 100, budget: 0, initialBudget: 0, lastSnapshot: null };
+  updateStats();
+  renderHotelInfo();
+  const app = document.getElementById('app');
+  let cards = '';
+  for (const [key, h] of Object.entries(HOTELS)) {
+    cards += `
+      <button class="hotel-card-btn" onclick="selectHotel('${key}')">
+        <div class="meta">${h.location}</div>
+        <h3>${h.name}</h3>
+        <p style="font-size:16px; color:#cbd5e1; margin-bottom:10px;">${h.concept}</p>
+        <span class="budget-tag">Departman Bütçesi: ${formatMoney(h.budget)}</span>
+      </button>
+    `;
+  }
+  app.innerHTML = `
+    <div class="card">
+      <div class="scene-banner">
+        <img src="https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=1000&q=80" alt="Aura Hotels">
+        <div class="scene-caption">AURA HOTELS GROUP — YÖNETİM VE KRİZ SİMÜLASYON MERKEZİ</div>
+      </div>
+      <div class="card-body">
+        <span class="step-tag">Adım 1 / Otel Seçimi</span>
+        <h1>Yönetmek İstediğin Oteli Seç</h1>
+        <p class="lead">4 farklı konseptten birini seçerek operasyon başına geç. Her otelde başlangıç memnuniyeti <strong>%100</strong> olup bütçe otel ölçeğine göre değişir.</p>
+        <div class="grid-2">${cards}</div>
+      </div>
+    </div>
+  `;
+}
+
+function selectHotel(key) {
+  stopSpeech();
+  playBeep('click');
+  closeInfoPanel();
+  state.hotelKey = key;
+  state.sat = 100;
+  state.budget = HOTELS[key].budget;
+  state.initialBudget = HOTELS[key].budget;
+  state.lastSnapshot = null;
+  updateStats();
+  renderHotelInfo();
+  const h = HOTELS[key];
+
+  let depts = '';
+  for (const [dKey, d] of Object.entries(SCENARIOS)) {
+    depts += `
+      <button class="choice-btn" onclick="startScenario('${dKey}')">
+        <span class="opt-letter">DEPARTMAN</span>
+        <strong>${d.title}</strong><br>
+        <span style="font-size:15px; color:#94a3b8;">${d.subtitle}</span>
+      </button>
+    `;
+  }
+
+  document.getElementById('app').innerHTML = `
+    <div class="card">
+      <div class="scene-banner">
+        <img src="${h.img}" alt="${h.name}">
+        <div class="scene-caption">${h.name.toUpperCase()} — ${h.location.toUpperCase()}</div>
+      </div>
+      <div class="card-body">
+        <span class="step-tag">Adım 2 / Departman Görev Seçimi</span>
+        <h1>${h.name} — Kriz Masası</h1>
+        <p class="lead">Otel detayları için yukarıdaki <strong>Otel Bilgi Sekmesi</strong> çubuğuna tıklayabilirsin. Görev alacağın departmanı seç:</p>
+        ${depts}
+        <button class="choice-btn" style="background:#0f172a; text-align:center;" onclick="showHome()">← Farklı Bir Otel Seç</button>
+      </div>
+    </div>
+  `;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function startScenario(dKey, skipTransition = false) {
+  stopSpeech();
+  closeInfoPanel();
+  state.deptKey = dKey;
+  state.chainIndex = 0;
+  const s = SCENARIOS[dKey];
+
+  const render = () => {
+    let btns = '';
+    s.choices1.forEach((c, idx) => {
+      btns += `
+        <button class="choice-btn" onclick="handleStep1(${idx})">
+          <span class="opt-letter">${c.letter}</span>${c.label}
+        </button>
+      `;
+    });
+
+    document.getElementById('app').innerHTML = `
+      <div class="card">
+        <div class="scene-banner">
+          <img src="${s.img1}" alt="${s.title}">
+          <div class="scene-caption">${s.caption1}</div>
+        </div>
+        <div class="card-body">
+          <span class="step-tag">${s.title} — 1. Aşama Ana Kriz</span>
+          <div class="crisis-box">
+            <div class="crisis-header">
+              <strong class="caller">${s.caller1}</strong>
+              ${buildVoiceControlsHTML('text1', s.gender1)}
+            </div>
+            ${s.text1}
+          </div>
+          <p style="font-weight:700; margin-bottom:12px; color:#93c5fd;">Yönetici olarak kararın nedir?</p>
+          ${btns}
+          <button class="choice-btn" style="background:#0f172a; text-align:center;" onclick="selectHotel('${state.hotelKey}')">← Departman Listesine Dön</button>
+        </div>
+      </div>
+    `;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    speakText(s.text1, s.gender1);
+  };
+
+  if (skipTransition) render();
+  else triggerRadioTransition(s.title, render);
+}
+
+function handleStep1(idx) {
+  stopSpeech();
+  closeInfoPanel();
+  state.lastSnapshot = {
+    step: 1,
+    sat: state.sat,
+    budget: state.budget,
+    chainIndex: 0
+  };
+
+  const s = SCENARIOS[state.deptKey];
+  const c = s.choices1[idx];
+  state.sat = Math.max(0, Math.min(100, state.sat + c.sat));
+  state.budget = Math.max(0, state.budget - (state.initialBudget * c.costRatio));
+  updateStats();
+
+  if (c.next === 'end_bad') {
+    playBeep('bad');
+    showResult('bad', 'İlk müdahalede alınan hatalı operasyonel karar nedeniyle kriz büyüdü ve misafir memnuniyeti kritik eşiğin altına düştü.', true);
+    return;
+  }
+
+  triggerRadioTransition(`${s.title} — Zincirleme Etki`, () => {
+    renderStep2();
+  });
+}
+
+function renderStep2() {
+  const s = SCENARIOS[state.deptKey];
+  renderChainStage({ caption:s.caption2, caller:s.caller2, gender:s.gender2, text:s.text2, choices:s.choices2, stageNumber:2, textKey:'text2', isLast:false });
+}
+
+function renderChainStage(stage) {
+  let btns = '';
+  stage.choices.forEach((c, i) => {
+    btns += `<button class="choice-btn" onclick="handleChainChoice(${i})"><span class="opt-letter">${c.letter}</span>${c.label}</button>`;
+  });
+  document.getElementById('app').innerHTML = `
+    <div class="card">
+      <div class="scene-banner"><img src="${SCENARIOS[state.deptKey].img2}" alt="Zincirleme Kriz"><div class="scene-caption">${stage.caption}</div></div>
+      <div class="card-body">
+        <span class="step-tag">${SCENARIOS[state.deptKey].title} — ${stage.stageNumber}. Aşama Zincirleme Etki</span>
+        <div class="crisis-box chain-box"><div class="crisis-header"><strong class="caller">${stage.caller}</strong>${buildVoiceControlsHTML(stage.textKey, stage.gender)}</div>${stage.text}</div>
+        <p style="font-weight:700; margin-bottom:12px; color:#fcd34d;">${stage.focus || 'Zincirleme krizi nasıl yöneteceksin?'}</p>
+        ${btns}
+        <button class="choice-btn" style="background:#0f172a; text-align:center;" onclick="retryLastStep()">← Önceki Karara Geri Dön ve Farklı Şık Dene</button>
+      </div>
+    </div>`;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  speakText(stage.text, stage.gender);
+}
+
+function makeFollowUpChoices(stage) {
+  const labels = stage.options;
+  return labels.map((label, i) => ({
+    letter: ['A','B','C','D'][i], label,
+    sat: [3, 1, -24, -15][i],
+    costRatio: [0.006, 0.018, 0.01, 0.035][i],
+    next: i === 2 ? 'end_bad' : (i === 3 ? 'end_mid' : 'continue')
+  }));
+}
+
+function handleChainChoice(idx) {
+  stopSpeech();
+  closeInfoPanel();
+  const stageNumber = state.chainIndex + 2;
+  state.lastSnapshot = { step: stageNumber, sat: state.sat, budget: state.budget, chainIndex: state.chainIndex };
+  const s = SCENARIOS[state.deptKey];
+  const stage = stageNumber === 2
+    ? { options:s.choices2.map(c => c.label) }
+    : FOLLOW_UPS[state.deptKey][state.chainIndex - 1];
+  const choices = stageNumber === 2 ? s.choices2 : makeFollowUpChoices(stage);
+  const choice = choices[idx];
+  state.sat = Math.max(0, Math.min(100, state.sat + choice.sat));
+  state.budget = Math.max(0, state.budget - (state.initialBudget * choice.costRatio));
+  updateStats();
+
+  if (choice.next === 'end_bad' || state.sat < 55) {
+    playBeep('bad');
+    showResult('bad', 'Alınan karar zincirleme etkileri kontrol etmeyi zorlaştırdı. Operasyonel riskler ve misafir memnuniyetsizliği arttı.', true);
+    return;
+  }
+  if (stageNumber >= 5) {
+    if (state.sat >= 88 && state.budget >= state.initialBudget * 0.45 && choice.next !== 'end_mid') {
+      playBeep('good');
+      showResult('good', 'Beş aşamalı kriz sürecini koordinasyon, doğru iletişim ve kaynak yönetimiyle tamamladın. Süreç sonrası iyileştirme adımlarını da devreye aldın.', false);
+    } else {
+      playBeep('click');
+      showResult('mid', 'Kriz kontrol altına alındı; ancak telafi maliyetleri veya takip eksikleri nedeniyle sonuç tam başarı seviyesine ulaşmadı.', true);
+    }
+    return;
+  }
+  if (choice.next === 'end_mid' && stageNumber >= 2) {
+    // Orta kararlar zinciri bitirmez; yeni operasyonel etkiler doğurur.
+  }
+  state.chainIndex = stageNumber - 1;
+  const nextStage = FOLLOW_UPS[state.deptKey][state.chainIndex - 1];
+  triggerRadioTransition(`${s.title} — Zincirleme Etki ${stageNumber + 1}`, () => {
+    renderChainStage({ ...nextStage, choices:makeFollowUpChoices(nextStage), stageNumber:stageNumber + 1, textKey:`chain${state.chainIndex - 1}`, isLast:stageNumber + 1 === 5 });
+  });
+}
+
+function handleStep2(idx) { handleChainChoice(idx); }
+
+function retryLastStep() {
+  stopSpeech();
+  playBeep('click');
+  if (!state.lastSnapshot) {
+    startScenario(state.deptKey, true);
+    return;
+  }
+  state.sat = state.lastSnapshot.sat;
+  state.budget = state.lastSnapshot.budget;
+  state.chainIndex = state.lastSnapshot.chainIndex ?? Math.max(0, state.lastSnapshot.step - 2);
+  updateStats();
+
+  if (state.lastSnapshot.step === 1) {
+    startScenario(state.deptKey, true);
+  } else if (state.lastSnapshot.step === 2) {
+    renderStep2();
+  } else {
+    const index = state.lastSnapshot.step - 3;
+    const stage = FOLLOW_UPS[state.deptKey][index];
+    renderChainStage({ ...stage, choices:makeFollowUpChoices(stage), stageNumber:state.lastSnapshot.step, textKey:`chain${index}` });
+  }
+}
+
+function showResult(type, summary, canRetry) {
+  const h = HOTELS[state.hotelKey];
+  const spent = state.initialBudget - state.budget;
+  let title = '';
+  let cls = '';
+  if (type === 'good') { title = 'ÜSTÜN YÖNETİM BAŞARISI'; cls = 'res-good'; }
+  else if (type === 'mid') { title = 'DENGELİ AMA MALİYETLİ ÇÖZÜM'; cls = 'res-mid'; }
+  else { title = 'OPERASYONEL KRİZ YÖNETİLEMEDİ'; cls = 'res-bad'; }
+
+  const retryButtonHTML = canRetry
+    ? `<button class="choice-btn retry-btn" onclick="retryLastStep()">↺ Hata Yaptığın Son Adıma Geri Dön ve Tekrar Dene</button>`
+    : '';
+
+  document.getElementById('app').innerHTML = `
+    <div class="card">
+      <div class="scene-banner">
+        <img src="${h.img}" alt="${h.name}">
+        <div class="scene-caption">SİMÜLASYON DEĞERLENDİRME RAPORU — ${h.name.toUpperCase()}</div>
+      </div>
+      <div class="card-body">
+        <span class="step-tag">Sonuç Raporu</span>
+        <h1>${title}</h1>
+        <div class="result-box ${cls}">
+          <p style="margin-bottom:12px;">${summary}</p>
+          <p><strong>Son Misafir Memnuniyeti:</strong> %${state.sat}</p>
+          <p><strong>Harcanan Kriz Bütçesi:</strong> ${formatMoney(spent)}</p>
+          <p><strong>Kalan Departman Bütçesi:</strong> ${formatMoney(state.budget)}</p>
+        </div>
+        ${retryButtonHTML}
+        <button class="choice-btn" onclick="selectHotel('${state.hotelKey}')">↻ Aynı Otelde Farklı Bir Departman Seç</button>
+        <button class="choice-btn" onclick="showHome()">← Ana Ekrana Dön ve Otel Değiştir</button>
+      </div>
+    </div>
+  `;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+showHome();
+</script>
+
+<!-- Sözlük tutamacı ve çekmecesi -->
+<button class="dict-handle" id="dict-handle" aria-label="Sözlüğü aç" aria-expanded="false" aria-controls="dict-drawer">
+  <span class="dh-arrow">▼</span>
+  <span class="dh-text">SÖZLÜK</span>
+</button>
+<div class="dict-backdrop" id="dict-backdrop"></div>
+<aside class="dict-drawer" id="dict-drawer" role="dialog" aria-label="Sözlük" aria-hidden="true">
+  <div class="dict-head">
+    <span class="dict-title">📖 Turizm Sözlüğü</span>
+    <button class="dict-close" id="dict-close" aria-label="Sözlüğü kapat">✕</button>
+  </div>
+  <div class="dict-tabs">
+    <button class="dict-tab active" data-tab="search">Terim Ara</button>
+    <button class="dict-tab" data-tab="saved">Kaydettiklerim<span class="dict-count" id="dict-count">0</span></button>
+  </div>
+  <div class="dict-pane active" id="dict-pane-search">
+    <div class="dict-search-row">
+      <input class="dict-input" id="dict-q" type="text" placeholder="Örn: overbooking, PMS, concierge…" autocomplete="off" spellcheck="false">
+      <button class="dict-go" id="dict-go">Ara</button>
+    </div>
+    <div class="dict-hint">Otelcilik terimleri önce yerel havuzda aranır; bulunamazsa Türkçe ve İngilizce Wiktionary'den otomatik getirilir.</div>
+    <div id="dict-results"></div>
+  </div>
+  <div class="dict-pane" id="dict-pane-saved">
+    <div class="dict-add-box">
+      <div class="dict-section-label" style="margin-top:0;">✍️ Kendi kelimeni / notunu ekle</div>
+      <input class="dict-input" id="dict-add-term" type="text" placeholder="Kelime veya terim" autocomplete="off">
+      <textarea class="dict-textarea" id="dict-add-note" placeholder="Anlamı veya kişisel notun"></textarea>
+      <button class="dict-go" id="dict-add-btn">+ Defterime Ekle</button>
+    </div>
+    <div id="dict-saved-list"></div>
+  </div>
+</aside>
+<div class="dict-toast" id="dict-toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Yerel otelcilik terim havuzu ---------- */
+  var GLOSSARY = [
+    {t:'Overbooking', en:'overbooking', d:'Otelin gerçek kapasitesinden fazla rezervasyon kabul etmesi. No-show ve iptal beklentisiyle bilinçli yapılabilir; fazla gelen misafir için alternatif otele yerleştirme (walk) gerekebilir.'},
+    {t:'PMS', en:'Property Management System', d:'Mülk Yönetim Sistemi. Rezervasyon, check-in/out, oda durumu, folyo ve faturalama gibi ön büro işlemlerini yöneten otel otomasyon yazılımı (örn. Opera, Protel).'},
+    {t:'Cross-training', en:'cross-training', d:'Çapraz eğitim. Çalışanların kendi görevinin dışında başka departmanlarda da görev yapabilecek şekilde eğitilmesi; kriz ve yoğun dönemlerde esneklik sağlar.'},
+    {t:'Concierge', en:'concierge', d:'Misafirlere rezervasyon, tur, transfer, bilet ve yerel öneriler konusunda kişisel yardım sunan otel görevlisi. Lobide hizmet verir.'},
+    {t:'Show Cooking', en:'show cooking', d:'Yemeğin misafirlerin gözü önünde hazırlandığı canlı mutfak sunumu; açık büfelerde istasyon olarak yer alır.'},
+    {t:'No-show', en:'no-show', d:'Rezervasyon yaptırdığı hâlde haber vermeden ve konaklamaya gelmeyen misafir. Otel, politikaya göre ilk gece ücretini tahsil edebilir.'},
+    {t:'A\'la Carte', en:'à la carte', d:'Menüdeki yemeklerin tek tek fiyatlandırıldığı ve sipariş üzerine hazırlandığı servis türü. Açık büfenin ve sabit menünün (table d\'hôte) karşıtıdır.'},
+    {t:'SOP', en:'Standard Operating Procedure', d:'Standart Operasyon Prosedürü. Bir işin her seferinde aynı kalitede yapılması için adım adım yazılmış resmî iş talimatı.'},
+    {t:'Check-in', en:'check-in', d:'Misafirin otele varış kaydı; kimlik kontrolü, oda tahsisi ve anahtar teslimi. Genellikle öğleden sonra başlar.'},
+    {t:'Check-out', en:'check-out', d:'Misafirin otelden ayrılış işlemi; hesap kapatma ve oda teslimi. Genellikle öğlen saatlerine kadar yapılır.'},
+    {t:'Late check-out', en:'late check-out', d:'Standart çıkış saatinden sonra, genellikle ek ücretle veya ücretsiz olarak odada kalma izni.'},
+    {t:'Early check-in', en:'early check-in', d:'Standart giriş saatinden önce odaya yerleşme talebi; oda hazırsa verilebilir.'},
+    {t:'Front Office', en:'front office', d:'Ön büro. Resepsiyon, rezervasyon, concierge ve bellboy gibi misafirle ilk temas eden departman.'},
+    {t:'Housekeeping', en:'housekeeping', d:'Kat hizmetleri. Odaların, ortak alanların temizliği ve düzeninden, çamaşırhane ve minibar kontrolünden sorumlu departman.'},
+    {t:'F&B', en:'Food & Beverage', d:'Yiyecek ve İçecek departmanı. Restoran, bar, mutfak, oda servisi ve banket hizmetlerini kapsar.'},
+    {t:'Room Service', en:'room service', d:'Odaya yiyecek ve içecek servisi; misafirin siparişinin odasına getirilmesi.'},
+    {t:'Banquet', en:'banquet', d:'Toplantı, düğün, gala ve kokteyl gibi organizasyonlarda grup yemeği ve etkinlik hizmeti.'},
+    {t:'Buffet', en:'buffet', d:'Açık büfe. Yemeklerin sergilendiği ve misafirin kendi servisini yaptığı sunum şekli.'},
+    {t:'All Inclusive', en:'all inclusive', d:'Her şey dâhil. Konaklama ile birlikte yiyecek, içecek ve bazı aktivitelerin sabit ücrete dâhil olduğu pansiyon türü.'},
+    {t:'Half Board', en:'half board (HB)', d:'Yarım pansiyon. Konaklamaya kahvaltı ve akşam yemeğinin dâhil olduğu pansiyon türü.'},
+    {t:'Full Board', en:'full board (FB)', d:'Tam pansiyon. Konaklamaya üç ana öğünün dâhil olduğu pansiyon türü.'},
+    {t:'Bed & Breakfast', en:'B&B (BB)', d:'Oda + kahvaltı. Konaklama ücretine yalnızca kahvaltının dâhil olduğu pansiyon türü.'},
+    {t:'Occupancy', en:'occupancy rate', d:'Doluluk oranı. Satılan oda sayısının toplam satılabilir oda sayısına bölünmesiyle bulunan yüzde.'},
+    {t:'ADR', en:'Average Daily Rate', d:'Ortalama Oda Fiyatı. Toplam oda gelirinin satılan oda sayısına bölünmesiyle hesaplanır.'},
+    {t:'RevPAR', en:'Revenue Per Available Room', d:'Satılabilir oda başına gelir. Oda gelirinin toplam oda sayısına bölünmesiyle bulunur; ADR × doluluk oranına eşittir.'},
+    {t:'Yield Management', en:'yield management', d:'Gelir yönetimi. Talebe göre fiyat ve kapasiteyi ayarlayarak toplam geliri en üst düzeye çıkarma stratejisi.'},
+    {t:'Upselling', en:'upselling', d:'Misafire daha yüksek kategorili oda veya ek hizmet satma tekniği (örn. standart yerine suit oda önermek).'},
+    {t:'Walk-in', en:'walk-in', d:'Önceden rezervasyonu olmadan doğrudan otele gelen misafir.'},
+    {t:'Walk a Guest', en:'walking a guest', d:'Overbooking nedeniyle odası olmayan misafirin masrafı karşılanarak başka bir otele yerleştirilmesi.'},
+    {t:'Guest Folio', en:'guest folio', d:'Misafir hesap föyü. Konaklama süresince misafirin tüm harcamalarının kaydedildiği hesap.'},
+    {t:'Voucher', en:'voucher', d:'Acente veya kurumun, misafirin önceden ödediği hizmeti belgeleyen provizyon belgesi.'},
+    {t:'Allotment', en:'allotment', d:'Otelin belirli bir acente veya tur operatörü için önceden ayırdığı oda kontenjanı.'},
+    {t:'Release Date', en:'release period', d:'Acentenin ayrılmış odaları geri bırakma süresi; bu tarihte satılmayan odalar otel satışına geri döner.'},
+    {t:'Tour Operator', en:'tour operator', d:'Otel, ulaşım ve transferi paket hâlinde birleştirip satan turizm işletmesi.'},
+    {t:'OTA', en:'Online Travel Agency', d:'Çevrimiçi seyahat acentesi (örn. Booking.com, Expedia). Otelden komisyon karşılığı oda satar.'},
+    {t:'Channel Manager', en:'channel manager', d:'Otelin oda stok ve fiyatlarını tüm satış kanallarında eş zamanlı güncelleyen yazılım; overbooking riskini azaltır.'},
+    {t:'GDS', en:'Global Distribution System', d:'Küresel Dağıtım Sistemi. Seyahat acentelerinin otel, uçuş gibi envanterlere eriştiği rezervasyon ağı (örn. Amadeus, Sabre).'},
+    {t:'VIP', en:'Very Important Person', d:'Özel ilgi gösterilen önemli misafir; oda yükseltme, karşılama ikramı gibi ayrıcalıklar sunulur.'},
+    {t:'Amenity', en:'amenity', d:'Misafir odasına konulan ücretsiz ikram veya donanım (şampuan, terlik, meyve tabağı vb.).'},
+    {t:'Turndown', en:'turndown service', d:'Akşam yatak hazırlama hizmeti; yatağın açılması, perdelerin kapatılması ve küçük ikramlar bırakılması.'},
+    {t:'Minibar', en:'minibar', d:'Odada bulunan, tüketimi sonradan hesaba yazılan içecek ve atıştırmalık dolabı.'},
+    {t:'Bellboy', en:'bellboy / porter', d:'Misafirin bagajını karşılayıp odasına taşıyan ön büro personeli.'},
+    {t:'Night Audit', en:'night audit', d:'Gece denetimi. Günlük gelir ve hesapların kontrol edilip güne kapanış yapılması, sistem tarihinin ilerletilmesi.'},
+    {t:'Complimentary', en:'complimentary', d:'Ücretsiz sunulan hizmet veya ürün; misafire ikram.'},
+    {t:'Service Recovery', en:'service recovery', d:'Hizmet telafisi. Bir hata yaşandığında şikâyeti çözüp misafir memnuniyetini yeniden kazanma süreci.'},
+    {t:'Guest Satisfaction', en:'guest satisfaction', d:'Misafir memnuniyeti. Beklentilerin karşılanma düzeyi; anket ve çevrimiçi yorumlarla ölçülür.'},
+    {t:'Crisis Management', en:'crisis management', d:'Kriz yönetimi. Beklenmedik olumsuz bir olayda zararı en aza indirmek için planlı, hızlı ve koordineli hareket etme süreci.'},
+    {t:'Escalation', en:'escalation', d:'Sorunun çözülemediğinde bir üst yönetim kademesine iletilmesi.'},
+    {t:'Briefing', en:'briefing', d:'Vardiya başında veya olay sonrasında ekibe verilen kısa bilgilendirme toplantısı.'},
+    {t:'Handover', en:'shift handover', d:'Vardiya devri. Giden ekibin gelen ekibe açık işleri ve önemli notları aktarması.'},
+    {t:'Contingency Plan', en:'contingency plan', d:'Acil durum / alternatif plan. Beklenmedik bir aksama için önceden hazırlanmış B planı.'},
+    {t:'HACCP', en:'Hazard Analysis Critical Control Points', d:'Tehlike Analizi ve Kritik Kontrol Noktaları. Gıda güvenliğini üretimin her aşamasında denetleyen sistem.'},
+    {t:'Mise en Place', en:'mise en place', d:'Servise başlamadan önce malzeme ve ekipmanın hazır ve yerli yerinde olması (Fransızca: "yerine koymak").'},
+    {t:'Sommelier', en:'sommelier', d:'Şarap uzmanı; şarap listesini hazırlar, yemeklere uygun şarap önerir ve servis eder.'},
+    {t:'Maître d\'', en:'maître d\'hôtel', d:'Restoranda servis ekibinden ve masa düzeninden sorumlu salon sorumlusu.'},
+    {t:'Spa', en:'spa', d:'Masaj, bakım ve sağlıklı yaşam hizmetlerinin sunulduğu otel bölümü.'},
+    {t:'Suite', en:'suite', d:'Yatak odası ile oturma alanının ayrı olduğu geniş oda tipi.'},
+    {t:'Single / Double / Twin', en:'single, double, twin', d:'Oda tipleri: Single tek kişilik, Double çift kişilik (tek büyük yatak), Twin iki ayrı yataklı oda.'},
+    {t:'Rack Rate', en:'rack rate', d:'Otelin indirimsiz resmî liste fiyatı.'},
+    {t:'Sezon', en:'high / low season', d:'Talebin yoğun (yüksek sezon) veya düşük (düşük sezon) olduğu dönem; fiyatlandırmayı belirler.'},
+    {t:'Stakeholder', en:'stakeholder', d:'Paydaş. Bir işletmenin faaliyetlerinden etkilenen veya onu etkileyen kişi ve kurumlar (misafir, personel, acente, tedarikçi vb.).'},
+    {t:'KPI', en:'Key Performance Indicator', d:'Anahtar Performans Göstergesi. Hedeflere ulaşma düzeyini ölçen sayısal ölçüt.'}
+  ];
+
+  var STORE_KEY = 'aura_sozluk_defteri_v1';
+  var $ = function (id) { return document.getElementById(id); };
+  var handle = $('dict-handle'), drawer = $('dict-drawer'), backdrop = $('dict-backdrop');
+  var resultsBox = $('dict-results'), qInput = $('dict-q');
+  var currentItems = [];     // Arama sonucundaki kaydedilebilir öğeler
+  var searchToken = 0;       // Eski istekleri yok saymak için
+  var debounceTimer = null;
+
+  /* ---------- Yardımcılar ---------- */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function norm(s) {
+    return String(s || '').toLocaleLowerCase('tr')
+      .replace(/ı/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c')
+      .replace(/[’'`´]/g,'').replace(/[^a-z0-9& ]+/g,' ').replace(/\s+/g,' ').trim();
+  }
+  function toast(msg) {
+    var el = $('dict-toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.classList.remove('show'); }, 1800);
+  }
+
+  /* ---------- localStorage ---------- */
+  function loadSaved() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function writeSaved(arr) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(arr)); return true; }
+    catch (e) { toast('Kaydedilemedi: tarayıcı hafızası kullanılamıyor.'); return false; }
+  }
+  function isSaved(term) {
+    var k = norm(term);
+    return loadSaved().some(function (x) { return norm(x.term) === k; });
+  }
+  function saveItem(item) {
+    var arr = loadSaved(), k = norm(item.term), found = false;
+    for (var i = 0; i < arr.length; i++) {
+      if (norm(arr[i].term) === k) { arr[i] = item; found = true; break; }
+    }
+    if (!found) arr.unshift(item);
+    if (writeSaved(arr)) { renderSaved(); return true; }
+    return false;
+  }
+  function deleteItem(term) {
+    var k = norm(term);
+    writeSaved(loadSaved().filter(function (x) { return norm(x.term) !== k; }));
+    renderSaved();
+    refreshSaveButtons();
+  }
+
+  /* ---------- Çekmece aç / kapat ---------- */
+  function openDrawer() {
+    drawer.classList.add('open'); backdrop.classList.add('open'); handle.classList.add('hidden');
+    drawer.setAttribute('aria-hidden', 'false'); handle.setAttribute('aria-expanded', 'true');
+    setTimeout(function () { if ($('dict-pane-search').classList.contains('active')) qInput.focus(); }, 320);
+  }
+  function closeDrawer() {
+    drawer.classList.remove('open'); backdrop.classList.remove('open'); handle.classList.remove('hidden');
+    drawer.setAttribute('aria-hidden', 'true'); handle.setAttribute('aria-expanded', 'false');
+    handle.focus({preventScroll: true});
+  }
+  handle.addEventListener('click', openDrawer);
+  $('dict-close').addEventListener('click', closeDrawer);
+  backdrop.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && drawer.classList.contains('open')) closeDrawer();
+  });
+
+  /* ---------- Sekmeler ---------- */
+  function switchTab(name) {
+    document.querySelectorAll('.dict-tab').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === name); });
+    $('dict-pane-search').classList.toggle('active', name === 'search');
+    $('dict-pane-saved').classList.toggle('active', name === 'saved');
+    if (name === 'saved') renderSaved();
+  }
+  document.querySelectorAll('.dict-tab').forEach(function (b) {
+    b.addEventListener('click', function () { switchTab(b.dataset.tab); });
+  });
+
+  /* ---------- Yerel arama ---------- */
+  function searchLocal(q) {
+    var nq = norm(q);
+    if (!nq) return [];
+    var scored = [];
+    GLOSSARY.forEach(function (g) {
+      var nt = norm(g.t), ne = norm(g.en), nd = norm(g.d), s = 0;
+      if (nt === nq || ne === nq) s = 100;
+      else if (nt.indexOf(nq) === 0 || ne.indexOf(nq) === 0) s = 80;
+      else if (nt.indexOf(nq) > -1 || ne.indexOf(nq) > -1) s = 60;
+      else if (nq.length >= 4 && nd.indexOf(nq) > -1) s = 20;
+      if (s) scored.push({g: g, s: s});
+    });
+    scored.sort(function (a, b) { return b.s - a.s; });
+    return scored.map(function (x) { return x.g; });
+  }
+
+  /* ---------- Wiktionary ---------- */
+  function fetchWiktionary(lang, word) {
+    var url = 'https://' + lang + '.wiktionary.org/w/api.php?action=parse&format=json&prop=text'
+      + '&redirects=1&disableeditsection=1&disabletoc=1&origin=*&page=' + encodeURIComponent(word);
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (data) {
+      if (data.error || !data.parse || !data.parse.text) return null;
+      return parseWiktionaryHTML(data.parse.text['*'], lang, data.parse.title || word);
+    });
+  }
+
+  function parseWiktionaryHTML(html, lang, title) {
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    var wantLang = lang === 'tr' ? ['türkçe', 'turkce'] : ['english'];
+    var inWanted = false, sawLang = false, pos = '', groups = [], cur = null;
+    var nodes = doc.querySelectorAll('h2, h3, h4, h5, ol');
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i], tag = n.tagName;
+      if (tag === 'H2') {
+        var name = (n.textContent || '').replace(/\[.*?\]/g, '').trim().toLocaleLowerCase('tr');
+        inWanted = wantLang.indexOf(name) > -1;
+        if (inWanted) sawLang = true;
+        pos = ''; cur = null;
+      } else if (tag === 'OL') {
+        if (!inWanted || n.parentElement.closest('ol')) continue;
+        var items = [];
+        n.querySelectorAll(':scope > li').forEach(function (li) {
+          var c = li.cloneNode(true);
+          c.querySelectorAll('ul, dl, ol, sup, .mw-editsection, .HQToggle, style, script').forEach(function (x) { x.remove(); });
+          var t = (c.textContent || '').replace(/\s+/g, ' ').trim();
+          if (t) items.push(t);
+        });
+        if (items.length) {
+          cur = {pos: pos, items: items.slice(0, 6)};
+          groups.push(cur);
+        }
+      } else if (inWanted) {
+        pos = (n.textContent || '').replace(/\[.*?\]/g, '').trim();
+      }
+    }
+    if (!sawLang || !groups.length) return null;
+    return {title: title, groups: groups.slice(0, 4), lang: lang};
+  }
+
+  function lookupWiktionary(lang, word) {
+    var cands = [];
+    [word.trim(), word.trim().toLocaleLowerCase(lang === 'tr' ? 'tr' : 'en')].forEach(function (c) {
+      if (c && cands.indexOf(c) === -1) cands.push(c);
+    });
+    var idx = 0;
+    function next() {
+      if (idx >= cands.length) return Promise.resolve(null);
+      return fetchWiktionary(lang, cands[idx++]).then(function (res) { return res || next(); });
+    }
+    return next();
+  }
+
+  /* ---------- Sonuç çizimi ---------- */
+  function localCard(g, idx) {
+    return '<div class="dict-entry">'
+      + '<div class="dict-entry-top"><div>'
+      + '<div class="dict-term">' + esc(g.t) + '</div>'
+      + '<div class="dict-en">' + esc(g.en) + '</div>'
+      + '<span class="dict-src local">Otelcilik Havuzu</span></div>'
+      + '<div class="dict-actions">' + saveBtn(idx, g.t) + '</div></div>'
+      + '<div class="dict-def">' + esc(g.d) + '</div></div>';
+  }
+  function wiktCard(res, idx, label) {
+    var body = res.groups.map(function (g) {
+      return (g.pos ? '<div class="dict-pos">' + esc(g.pos) + '</div>' : '')
+        + '<div class="dict-def"><ol>' + g.items.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></div>';
+    }).join('');
+    return '<div class="dict-entry ext">'
+      + '<div class="dict-entry-top"><div>'
+      + '<div class="dict-term">' + esc(res.title) + '</div>'
+      + '<span class="dict-src">' + esc(label) + '</span></div>'
+      + '<div class="dict-actions">' + saveBtn(idx, res.title) + '</div></div>'
+      + body + '</div>';
+  }
+  function saveBtn(idx, term) {
+    var done = isSaved(term);
+    return '<button class="dict-save' + (done ? ' done' : '') + '" data-idx="' + idx + '"' + (done ? ' disabled' : '') + '>'
+      + (done ? '✓ Kaydedildi' : '☆ Kaydet') + '</button>';
+  }
+  function refreshSaveButtons() {
+    resultsBox.querySelectorAll('.dict-save').forEach(function (b) {
+      var it = currentItems[+b.dataset.idx];
+      if (!it) return;
+      var done = isSaved(it.term);
+      b.classList.toggle('done', done); b.disabled = done;
+      b.textContent = done ? '✓ Kaydedildi' : '☆ Kaydet';
+    });
+  }
+
+  resultsBox.addEventListener('click', function (e) {
+    var b = e.target.closest('.dict-save');
+    if (b) {
+      var it = currentItems[+b.dataset.idx];
+      if (it && saveItem({term: it.term, def: it.def, source: it.source, date: Date.now()})) {
+        refreshSaveButtons(); toast('Kelime defterine kaydedildi ✓');
+      }
+      return;
+    }
+    var m = e.target.closest('.dict-more');
+    if (m) runWiktionary(m.dataset.word, true);
+  });
+
+  function plainDef(res) {
+    return res.groups.map(function (g) {
+      return (g.pos ? g.pos + ': ' : '') + g.items.slice(0, 3).join('; ');
+    }).join(' | ');
+  }
+
+  /* ---------- Arama akışı ---------- */
+  function doSearch(q) {
+    q = q.trim();
+    var token = ++searchToken;
+    currentItems = [];
+    if (!q) { resultsBox.innerHTML = ''; return; }
+    var local = searchLocal(q), html = '';
+    if (local.length) {
+      html += '<div class="dict-section-label">Otelcilik Terimleri (' + local.length + ')</div>';
+      local.slice(0, 8).forEach(function (g) {
+        currentItems.push({term: g.t, def: g.d, source: 'Otelcilik Havuzu'});
+        html += localCard(g, currentItems.length - 1);
+      });
+      html += '<button class="dict-more" data-word="' + esc(q) + '">🌐 Wiktionary\'de de ara (TR + EN)</button>';
+      resultsBox.innerHTML = html;
+    } else {
+      runWiktionary(q, false, token);
+    }
+  }
+
+  function runWiktionary(q, append, tokenIn) {
+    var token = tokenIn || ++searchToken;
+    var baseHTML = '', baseItems = currentItems.slice();
+    if (append) {
+      baseHTML = resultsBox.innerHTML.replace(/<button class="dict-more"[\s\S]*?<\/button>/, '');
+    } else {
+      currentItems = []; baseItems = [];
+    }
+    resultsBox.innerHTML = baseHTML + '<div class="dict-status"><span class="dict-spinner"></span>Wiktionary\'de aranıyor…</div>';
+
+    var failed = 0;
+    function guard(p) { return p.catch(function () { failed++; return null; }); }
+    Promise.all([guard(lookupWiktionary('tr', q)), guard(lookupWiktionary('en', q))]).then(function (r) {
+      if (token !== searchToken) return;
+      currentItems = baseItems.slice();
+      var html = baseHTML, found = 0;
+      if (r[0]) {
+        html += '<div class="dict-section-label">Türkçe Vikisözlük</div>';
+        currentItems.push({term: r[0].title, def: plainDef(r[0]), source: 'tr.wiktionary.org'});
+        html += wiktCard(r[0], currentItems.length - 1, 'tr.wiktionary.org'); found++;
+      }
+      if (r[1]) {
+        html += '<div class="dict-section-label">English Wiktionary</div>';
+        currentItems.push({term: r[1].title, def: plainDef(r[1]), source: 'en.wiktionary.org'});
+        html += wiktCard(r[1], currentItems.length - 1, 'en.wiktionary.org'); found++;
+      }
+      if (!found) {
+        if (failed === 2) {
+          html += '<div class="dict-status">⚠️ Wiktionary\'ye ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.</div>';
+        } else {
+          html += '<div class="dict-status">"' + esc(q) + '" için sonuç bulunamadı. Yazımı kontrol edebilir veya <b>Kaydettiklerim</b> sekmesinden kendi notunu ekleyebilirsin.</div>';
+        }
+      }
+      resultsBox.innerHTML = html;
+    });
+  }
+
+  qInput.addEventListener('input', function () {
+    clearTimeout(debounceTimer);
+    var v = qInput.value;
+    debounceTimer = setTimeout(function () { doSearch(v); }, 450);
+  });
+  qInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { clearTimeout(debounceTimer); doSearch(qInput.value); }
+  });
+  $('dict-go').addEventListener('click', function () { clearTimeout(debounceTimer); doSearch(qInput.value); });
+
+  /* ---------- Kaydettiklerim ---------- */
+  function renderSaved() {
+    var arr = loadSaved(), box = $('dict-saved-list');
+    $('dict-count').textContent = arr.length;
+    if (!arr.length) {
+      box.innerHTML = '<div class="dict-status">Henüz kayıtlı kelime yok. Arama sonuçlarındaki <b>Kaydet</b> butonunu kullan veya yukarıdan kendi kelimeni ekle.</div>';
+      return;
+    }
+    box.innerHTML = '<div class="dict-section-label">Kelime Defterim (' + arr.length + ')</div>'
+      + arr.map(function (x, i) {
+        var d = new Date(x.date || Date.now());
+        var ds = isNaN(d) ? '' : d.toLocaleDateString('tr-TR');
+        return '<div class="dict-entry saved"><div class="dict-entry-top"><div>'
+          + '<div class="dict-term">' + esc(x.term) + '</div>'
+          + '<span class="dict-src' + (x.source === 'Otelcilik Havuzu' ? ' local' : '') + '">' + esc(x.source || 'Kişisel Not') + '</span></div>'
+          + '<div class="dict-actions"><button class="dict-del" data-i="' + i + '" aria-label="Sil">Sil</button></div></div>'
+          + (x.def ? '<div class="dict-def">' + esc(x.def) + '</div>' : '')
+          + '<div class="dict-date">' + esc(ds) + '</div></div>';
+      }).join('');
+  }
+  $('dict-saved-list').addEventListener('click', function (e) {
+    var b = e.target.closest('.dict-del');
+    if (!b) return;
+    var x = loadSaved()[+b.dataset.i];
+    if (x) deleteItem(x.term);
+  });
+  function addManual() {
+    var t = $('dict-add-term').value.trim(), n = $('dict-add-note').value.trim();
+    if (!t) { toast('Lütfen bir kelime yaz.'); $('dict-add-term').focus(); return; }
+    if (saveItem({term: t, def: n, source: 'Kişisel Not', date: Date.now()})) {
+      $('dict-add-term').value = ''; $('dict-add-note').value = '';
+      refreshSaveButtons(); toast('Defterine eklendi ✓');
+    }
+  }
+  $('dict-add-btn').addEventListener('click', addManual);
+  $('dict-add-term').addEventListener('keydown', function (e) { if (e.key === 'Enter') addManual(); });
+
+  renderSaved();
+})();
+</script>
+</body>
+</html>
